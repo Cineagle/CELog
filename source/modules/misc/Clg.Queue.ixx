@@ -18,8 +18,8 @@ export namespace Clg
             std::atomic<bool> ready{};
         };
     public:
-        Queue(ForwardedAs<std::shared_ptr<ExceptionQueue>> auto&& exceptionQueue, 
-            const Scheme scheme, 
+        Queue(ForwardedAs<std::shared_ptr<ExceptionQueue>> auto&& exceptionQueue,
+            const Scheme scheme,
             const std::size_t capacity
         );
         ~Queue();
@@ -41,63 +41,63 @@ export namespace Clg
         bool blockEnqueue()&;
         void resizeBuffer()&;
     private:
-        const std::shared_ptr<ExceptionQueue> exceptionQueue;
-        const Scheme scheme{ Scheme::Bound };
+        const std::shared_ptr<ExceptionQueue> exceptionQueue_;
+        const Scheme scheme_{ Scheme::Bound };
 
         alignas(std::hardware_destructive_interference_size)
-            std::atomic<bool> hasException{};
+            std::atomic<bool> hasException_{};
 
-        std::size_t bufferCapacity{};
-        std::size_t mask{};
-        std::vector<Slot> buffer;
-
-        alignas(std::hardware_destructive_interference_size)
-            std::atomic<std::size_t> queued{};
+        std::size_t bufferCapacity_{};
+        std::size_t mask_{};
+        std::vector<Slot> buffer_;
 
         alignas(std::hardware_destructive_interference_size)
-            std::atomic<std::size_t> toDequeue{};
+            std::atomic<std::size_t> queued_{};
 
         alignas(std::hardware_destructive_interference_size)
-            std::atomic<std::size_t> head{};
+            std::atomic<std::size_t> toDequeue_{};
 
         alignas(std::hardware_destructive_interference_size)
-        std::size_t tail{};
+            std::atomic<std::size_t> head_{};
 
         alignas(std::hardware_destructive_interference_size)
-            std::atomic<bool> enqueueWake{};
+            std::size_t tail_{};
 
         alignas(std::hardware_destructive_interference_size)
-            std::atomic<bool> dequeueWake{};
+            std::atomic<bool> enqueueWake_{};
 
         alignas(std::hardware_destructive_interference_size)
-            std::atomic<std::size_t> peakOccupancy{};
+            std::atomic<bool> dequeueWake_{};
 
         alignas(std::hardware_destructive_interference_size)
-            std::atomic<bool> blockStageOne{};
+            std::atomic<std::size_t> peakOccupancy_{};
 
         alignas(std::hardware_destructive_interference_size)
-            std::atomic<std::size_t> inEnqueue{};
+            std::atomic<bool> blockStageOne_{};
 
         alignas(std::hardware_destructive_interference_size)
-            std::atomic<bool> blockStageTwo{};
+            std::atomic<std::size_t> inEnqueue_{};
 
-        std::jthread consumer;
-        std::thread::id consumerThreadID;
+        alignas(std::hardware_destructive_interference_size)
+            std::atomic<bool> blockStageTwo_{};
+
+        std::jthread consumer_;
+        std::thread::id consumerThreadID_;
     };
 
 }
 
 namespace Clg
 {
-    Queue::Queue(ForwardedAs<std::shared_ptr<ExceptionQueue>> auto&& exceptionQueue, 
-        const Scheme scheme, 
+    Queue::Queue(ForwardedAs<std::shared_ptr<ExceptionQueue>> auto&& exceptionQueue,
+        const Scheme scheme,
         const std::size_t capacity) :
 
-        exceptionQueue{ std::forward<decltype(exceptionQueue)>(exceptionQueue) },
-        scheme{ scheme },
-        bufferCapacity{ std::bit_ceil(capacity) },
-        mask{ std::bit_ceil(capacity) - 1 },
-        buffer{ std::bit_ceil(capacity) }
+        exceptionQueue_{ std::forward<decltype(exceptionQueue)>(exceptionQueue) },
+        scheme_{ scheme },
+        bufferCapacity_{ std::bit_ceil(capacity) },
+        mask_{ std::bit_ceil(capacity) - 1 },
+        buffer_{ std::bit_ceil(capacity) }
     {
         if (!capacity) {
             throw Exception{ "queue capacity must be > 0." };
@@ -106,87 +106,88 @@ namespace Clg
             throw Exception{ "`exceptionQueue` is nullptr." };
         }
 
-        consumer = std::jthread{ [this](const std::stop_token token) {
+        consumer_ = std::jthread{ [this](const std::stop_token token) {
             dequeue(token); }
         };
 
-        consumerThreadID = consumer.get_id();
+        consumerThreadID_ = consumer_.get_id();
     }
 
     Queue::~Queue() {
-        consumer.request_stop();
+        consumer_.request_stop();
 
-        dequeueWake.store(true, std::memory_order_release);
-        dequeueWake.notify_one();
+        dequeueWake_.store(true, std::memory_order_release);
+        dequeueWake_.notify_one();
 
-        if (consumer.joinable()) {
-            consumer.join();
+        if (consumer_.joinable()) {
+            consumer_.join();
         }
     }
 
     bool Queue::valid() const& noexcept {
-        return !hasException.load(std::memory_order_acquire);
+        return !hasException_.load(std::memory_order_acquire);
     }
 
     std::size_t Queue::capacity() const& noexcept {
-        return bufferCapacity;
+        return bufferCapacity_;
     }
 
     std::size_t Queue::occupancy() const& noexcept {
-        return peakOccupancy.load(std::memory_order_acquire);
+        return peakOccupancy_.load(std::memory_order_acquire);
     }
 
     std::thread::id Queue::threadID() const& noexcept {
-        return consumerThreadID;
+        return consumerThreadID_;
     }
 
     bool Queue::enqueue(std::unique_ptr<Entry>&& entry)& {
-        if (hasException.load(std::memory_order_acquire)) {
+        if (hasException_.load(std::memory_order_acquire)) {
             return false;
         }
-        
-        if (scheme == Scheme::Unbound) {
-            blockStageOne.wait(true, std::memory_order_acquire);
-            inEnqueue.fetch_add(1, std::memory_order_acq_rel);
-            blockStageTwo.wait(true, std::memory_order_acquire);
+
+        if (scheme_ == Scheme::Unbound) {
+            blockStageOne_.wait(true, std::memory_order_acquire);
+            inEnqueue_.fetch_add(1, std::memory_order_acq_rel);
+            blockStageTwo_.wait(true, std::memory_order_acquire);
         }
 
         while (true) {
-            auto count = queued.load(std::memory_order_acquire);
-            if (count < bufferCapacity) {
-                if (queued.compare_exchange_weak(count, count + 1, std::memory_order_acq_rel,
+            auto count = queued_.load(std::memory_order_acquire);
+            if (count < bufferCapacity_) {
+                if (queued_.compare_exchange_weak(count, count + 1, std::memory_order_acq_rel,
                     std::memory_order_acquire))
                 {
-                    if (scheme == Scheme::Unbound) {
+                    if (scheme_ == Scheme::Unbound) {
                         const auto current = count + 1;
-                        auto prev = peakOccupancy.load(std::memory_order_relaxed);
+                        auto prev = peakOccupancy_.load(std::memory_order_relaxed);
                         while (current > prev &&
-                            !peakOccupancy.compare_exchange_weak(prev, current,
+                            !peakOccupancy_.compare_exchange_weak(prev, current,
                                 std::memory_order_acq_rel, std::memory_order_acquire))
-                        {}
+                        {
+                        }
                     }
 
                     break;
                 }
             }
             else {
-                enqueueWake.wait(false, std::memory_order_relaxed);
-                if (!(hasException.load(std::memory_order_acquire))) {
-                    enqueueWake.store(false, std::memory_order_release);
+                enqueueWake_.wait(false, std::memory_order_relaxed);
+                if (!(hasException_.load(std::memory_order_acquire))) {
+                    enqueueWake_.store(false, std::memory_order_release);
                 }
             }
         }
 
-        const auto pos = head.fetch_add(1, std::memory_order_acq_rel) & mask;
-        buffer[pos].entry = std::move(entry);
-        buffer[pos].ready.store(true, std::memory_order_release);
+        const auto pos = head_.fetch_add(1, std::memory_order_acq_rel) & mask_;
+        buffer_[pos].entry = std::move(entry);
+        buffer_[pos].ready.store(true, std::memory_order_release);
 
-        toDequeue.fetch_add(1, std::memory_order_acq_rel);
-        dequeueWake.store(true, std::memory_order_release);
-        dequeueWake.notify_one();
+        toDequeue_.fetch_add(1, std::memory_order_acq_rel);
+        dequeueWake_.store(true, std::memory_order_release);
+        dequeueWake_.notify_one();
 
-        if (scheme == Scheme::Unbound) {
-            inEnqueue.fetch_sub(1, std::memory_order_acq_rel);
+        if (scheme_ == Scheme::Unbound) {
+            inEnqueue_.fetch_sub(1, std::memory_order_acq_rel);
         }
 
         return true;
@@ -195,89 +196,90 @@ namespace Clg
     void Queue::dequeue(const std::stop_token token)& {
         try {
             while (true) {
-                if (scheme == Scheme::Unbound &&
-                    peakOccupancy.load(std::memory_order_relaxed) == bufferCapacity &&
+                if (scheme_ == Scheme::Unbound &&
+                    peakOccupancy_.load(std::memory_order_relaxed) == bufferCapacity_ &&
                     blockEnqueue())
                 {
                     resizeBuffer();
                 }
 
-                if (toDequeue.load(std::memory_order_acquire)) {
-                    const auto pos = tail & mask;
+                if (toDequeue_.load(std::memory_order_acquire)) {
+                    const auto pos = tail_ & mask_;
 
-                    if (buffer[pos].ready.load(std::memory_order_acquire)) {
-                        buffer[pos].entry->expose();
-                        buffer[pos].ready.store(false, std::memory_order_release);
-                        ++tail;
+                    if (buffer_[pos].ready.load(std::memory_order_acquire)) {
+                        buffer_[pos].entry->expose();
+                        buffer_[pos].ready.store(false, std::memory_order_release);
+                        ++tail_;
 
-                        toDequeue.fetch_sub(1, std::memory_order_acq_rel);
-                        queued.fetch_sub(1, std::memory_order_acq_rel);
+                        toDequeue_.fetch_sub(1, std::memory_order_acq_rel);
+                        queued_.fetch_sub(1, std::memory_order_acq_rel);
 
-                        enqueueWake.store(true, std::memory_order_release);
-                        enqueueWake.notify_all();
+                        enqueueWake_.store(true, std::memory_order_release);
+                        enqueueWake_.notify_all();
                     }
                 }
                 else {
                     if (token.stop_requested() &&
-                        !toDequeue.load(std::memory_order_acquire))
+                        !toDequeue_.load(std::memory_order_acquire))
                     {
                         break;
                     }
 
-                    dequeueWake.wait(false, std::memory_order_acquire);
-                    dequeueWake.store(false, std::memory_order_release);
+                    dequeueWake_.wait(false, std::memory_order_acquire);
+                    dequeueWake_.store(false, std::memory_order_release);
                 }
             }
         }
         catch (...) {
             try {
-                exceptionQueue->push(std::current_exception(), consumerThreadID);
+                exceptionQueue_->push(std::current_exception(), consumerThreadID_);
             }
             catch (...)
-            {}
+            {
+            }
 
-            hasException.store(true, std::memory_order_release);
-            enqueueWake.store(true, std::memory_order_release);
-            enqueueWake.notify_all();
+            hasException_.store(true, std::memory_order_release);
+            enqueueWake_.store(true, std::memory_order_release);
+            enqueueWake_.notify_all();
         }
     }
 
     bool Queue::blockEnqueue()& {
-        if (!blockStageOne.load(std::memory_order_acquire)) {
-            blockStageOne.store(true, std::memory_order_release);
-            blockStageTwo.store(true, std::memory_order_release);
+        if (!blockStageOne_.load(std::memory_order_acquire)) {
+            blockStageOne_.store(true, std::memory_order_release);
+            blockStageTwo_.store(true, std::memory_order_release);
         }
 
-        if (inEnqueue.load(std::memory_order_acquire)) {
-            blockStageTwo.store(false, std::memory_order_release);
-            blockStageTwo.notify_all();
+        if (inEnqueue_.load(std::memory_order_acquire)) {
+            blockStageTwo_.store(false, std::memory_order_release);
+            blockStageTwo_.notify_all();
             return false;
         }
         return true;
     }
 
     void Queue::resizeBuffer()& {
-        const auto size = bufferCapacity * 2;
+        const auto size = bufferCapacity_ * 2;
         std::vector<Slot> newBuffer(size);
 
-        const auto count = head.load(std::memory_order_relaxed) - tail;
+        const auto count = head_.load(std::memory_order_relaxed) - tail_;
         for (std::size_t i{}; i < count; ++i) {
-            const auto j = (tail + i) & mask;
+            const auto j = (tail_ + i) & mask_;
 
-            newBuffer[i].entry = std::move(buffer[j].entry);
-            newBuffer[i].ready.store(buffer[j].ready.load(std::memory_order_relaxed),
+            newBuffer[i].entry = std::move(buffer_[j].entry);
+            newBuffer[i].ready.store(buffer_[j].ready.load(std::memory_order_relaxed),
                 std::memory_order_relaxed);
         }
 
-        buffer = std::move(newBuffer);
-        bufferCapacity = size;
-        mask = size - 1;
-        tail = 0;
-        head.store(count, std::memory_order_relaxed);
+        buffer_ = std::move(newBuffer);
+        bufferCapacity_ = size;
+        mask_ = size - 1;
+        tail_ = 0;
+        head_.store(count, std::memory_order_relaxed);
 
-        blockStageOne.store(false, std::memory_order_release);
-        blockStageTwo.store(false, std::memory_order_release);
-        blockStageOne.notify_all();
-        blockStageTwo.notify_all();
+        blockStageOne_.store(false, std::memory_order_release);
+        blockStageTwo_.store(false, std::memory_order_release);
+        blockStageOne_.notify_all();
+        blockStageTwo_.notify_all();
     }
 }

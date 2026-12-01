@@ -47,9 +47,9 @@ export namespace Clg::Test
         void tuneInfoEntry() &;
         void tuneErrorEntry() &;
     private:
-        std::shared_ptr<Output<>> console;
-        std::shared_ptr<Output<>> file;
-        std::shared_ptr<Output<>> debug;
+        std::shared_ptr<Output<>> console_;
+        std::shared_ptr<Output<>> file_;
+        std::shared_ptr<Output<>> debug_;
     };
 }
 
@@ -89,17 +89,17 @@ namespace Clg::Test
     }
 
     void CustomFieldLogger::createOutputs() & {
-        console = ConsoleStringOutput::create(
+        console_ = ConsoleStringOutput::create(
             ConsoleDesc{
                 .consoleTitle{ L"CustomFieldLogger" },
                 .fontFaceName{ L"Cascadia Mono" }
             }
         );
 
-        file = FileStringOutput::create("CustomFieldLogger.txt",
+        file_ = FileStringOutput::create("CustomFieldLogger.txt",
             FileStringOutput::PathType::Relative);
 
-        debug = DebugStringOutput::create();
+        debug_ = DebugStringOutput::create();
     }
 
     void CustomFieldLogger::tune() & {
@@ -118,7 +118,7 @@ namespace Clg::Test
         entry->UserNameField::padding(Padding{ .spaceAfter{ 2 } });
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
 
-        entry->OutputManager::outputs(file, console);
+        entry->OutputManager::outputs(file_, console_);
     }
 
     void CustomFieldLogger::tuneErrorEntry() & {
@@ -132,6 +132,6 @@ namespace Clg::Test
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
         entry->ErrorCodeField::padding(Padding{ .breakAfter{ 1 } });
 
-        entry->OutputManager::outputs(debug, file, console);
+        entry->OutputManager::outputs(debug_, file_, console_);
     }
 }

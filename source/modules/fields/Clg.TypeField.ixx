@@ -33,13 +33,13 @@ export namespace Clg
     protected:
         template <typename... Ts>
             requires TypeFieldPrepareSupport<Ts...>
-        void prepare(Ts&&... args) &;
+        void prepare(Ts&&... args)&;
 
-        StringOutputFormat format(const std::string_view entryVTBegin) const &;
+        StringOutputFormat format(const std::string_view entryVTBegin) const&;
     protected:
-        std::atomic<bool> enabled{};
+        std::atomic<bool> enabled_{};
     private:
-        std::optional<std::string_view> type;
+        std::optional<std::string_view> type_;
     };
 }
 
@@ -49,40 +49,40 @@ namespace Clg
         PaddingProperty{ other },
         VTSequence{ other }
     {
-        enabled.store(other.enabled.load(std::memory_order_relaxed), std::memory_order_relaxed);
+        enabled_.store(other.enabled_.load(std::memory_order_relaxed), std::memory_order_relaxed);
     }
 
     void TypeField::enable() & noexcept {
-        enabled.store(true, std::memory_order_relaxed);
+        enabled_.store(true, std::memory_order_relaxed);
     }
 
     void TypeField::disable() & noexcept {
-        enabled.store(false, std::memory_order_relaxed);
+        enabled_.store(false, std::memory_order_relaxed);
     }
 
     template <typename... Ts>
         requires TypeFieldPrepareSupport<Ts...>
-    void TypeField::prepare(Ts&&... args) & {
-        const auto unpacker = [&]<typename T>(T&& arg) {
+    void TypeField::prepare(Ts&&... args)& {
+        const auto unpacker = [&]<typename T>(T && arg) {
             if constexpr (std::same_as<std::remove_cvref_t<T>, TypePrepare>) {
-                type.emplace(arg.type);
+                type_.emplace(arg.type);
             }
         };
 
-        ((unpacker.operator()<Ts>(std::forward<Ts>(args))), ...);
+        ((unpacker.operator() < Ts > (std::forward<Ts>(args))), ...);
     }
 
-    StringOutputFormat TypeField::format(const std::string_view entryVTBegin) const & {
+    StringOutputFormat TypeField::format(const std::string_view entryVTBegin) const& {
         std::string text;
 
-        const auto paddingSnapshot = paddingStrings.load(std::memory_order_relaxed);
+        const auto paddingSnapshot = paddingStrings_.load(std::memory_order_relaxed);
         if (paddingSnapshot) {
             text.append(paddingSnapshot->breakBefore);
             text.append(paddingSnapshot->spaceBefore);
         }
 
         text.push_back('[');
-        text.append(type.value());
+        text.append(type_.value());
         text.push_back(']');
 
         if (paddingSnapshot) {
@@ -92,8 +92,8 @@ namespace Clg
 
         StringOutputFormat formatted;
 
-        if (VTSequence::enabled.load(std::memory_order_relaxed)) {
-            const auto userVTBegin = vtBegin.load(std::memory_order_relaxed);
+        if (VTSequence::enabled_.load(std::memory_order_relaxed)) {
+            const auto userVTBegin = vtBegin_.load(std::memory_order_relaxed);
             if (userVTBegin) {
                 formatted.vtBegin.emplace(std::move(*userVTBegin));
             }

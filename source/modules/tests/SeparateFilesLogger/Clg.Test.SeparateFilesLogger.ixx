@@ -46,10 +46,10 @@ export namespace Clg::Test
         void tuneInfoEntry() &;
         void tuneErrorEntry() &;
     private:
-        std::shared_ptr<Output<>> console;
-        std::shared_ptr<Output<>> infoEntryFile;
-        std::shared_ptr<Output<>> errorEntryFile;
-        std::shared_ptr<Output<>> debug;
+        std::shared_ptr<Output<>> console_;
+        std::shared_ptr<Output<>> infoEntryFile_;
+        std::shared_ptr<Output<>> errorEntryFile_;
+        std::shared_ptr<Output<>> debug_;
     };
 }
 
@@ -89,19 +89,19 @@ namespace Clg::Test
     }
 
     void SeparateFilesLogger::createOutputs() & {
-        console = ConsoleStringOutput::create(
+        console_ = ConsoleStringOutput::create(
             ConsoleDesc{
                 .consoleTitle{ L"SeparateFilesLogger" },
                 .fontFaceName{ L"Cascadia Mono" }
             }
         );
 
-        infoEntryFile = FileStringOutput::create("SeparateFilesLogger 1.txt",
+        infoEntryFile_ = FileStringOutput::create("SeparateFilesLogger 1.txt",
             FileStringOutput::PathType::Relative);
-        errorEntryFile = FileStringOutput::create("SeparateFilesLogger 2.txt",
+        errorEntryFile_ = FileStringOutput::create("SeparateFilesLogger 2.txt",
             FileStringOutput::PathType::Relative);
 
-        debug = DebugStringOutput::create();
+        debug_ = DebugStringOutput::create();
     }
 
     void SeparateFilesLogger::tune() & {
@@ -118,7 +118,7 @@ namespace Clg::Test
         entry->TimePointField::padding(Padding{ .spaceAfter{ 2 } });
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
 
-        entry->OutputManager::outputs(infoEntryFile, console);
+        entry->OutputManager::outputs(infoEntryFile_, console_);
     }
 
     void SeparateFilesLogger::tuneErrorEntry() & {
@@ -132,6 +132,6 @@ namespace Clg::Test
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
         entry->ErrorCodeField::padding(Padding{ .breakAfter{ 1 } });
 
-        entry->OutputManager::outputs(debug, errorEntryFile, console);
+        entry->OutputManager::outputs(debug_, errorEntryFile_, console_);
     }
 }

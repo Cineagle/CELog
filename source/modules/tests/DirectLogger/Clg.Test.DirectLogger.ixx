@@ -51,9 +51,9 @@ export namespace Clg::Test
         void tuneWarningEntry() &;
         void tuneErrorEntry() &;
     private:
-        std::shared_ptr<Output<>> console;
-        std::shared_ptr<Output<>> file;
-        std::shared_ptr<Output<>> debug;
+        std::shared_ptr<Output<>> console_;
+        std::shared_ptr<Output<>> file_;
+        std::shared_ptr<Output<>> debug_;
     };
 }
 
@@ -96,17 +96,17 @@ namespace Clg::Test
     }
 
     void DirectLogger::createOutputs() & {
-        console = ConsoleStringOutput::create(
+        console_ = ConsoleStringOutput::create(
             ConsoleDesc{
                 .consoleTitle{ L"DirectLogger" },
                 .fontFaceName{ L"Cascadia Mono" }
             }
         );
 
-        file = FileStringOutput::create("DirectLogger.txt",
+        file_ = FileStringOutput::create("DirectLogger.txt",
             FileStringOutput::PathType::Relative);
 
-        debug = DebugStringOutput::create();
+        debug_ = DebugStringOutput::create();
     }
 
     void DirectLogger::tune() & {
@@ -124,7 +124,7 @@ namespace Clg::Test
         entry->TimePointField::padding(Padding{ .spaceAfter{ 2 } });
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
 
-        entry->OutputManager::outputs(file, console);
+        entry->OutputManager::outputs(file_, console_);
     }
 
     void DirectLogger::tuneWarningEntry() & {
@@ -136,7 +136,7 @@ namespace Clg::Test
         entry->TimePointField::padding(Padding{ .spaceAfter{ 2 } });
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
 
-        entry->OutputManager::outputs(file, console);
+        entry->OutputManager::outputs(file_, console_);
 
         entry->Entry::scheme(Entry::Scheme::Direct);
     }
@@ -152,7 +152,7 @@ namespace Clg::Test
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
         entry->ErrorCodeField::padding(Padding{ .breakAfter{ 1 } });
 
-        entry->OutputManager::outputs(debug, file, console);
+        entry->OutputManager::outputs(debug_, file_, console_);
 
         entry->Entry::scheme(Entry::Scheme::Direct);
     }

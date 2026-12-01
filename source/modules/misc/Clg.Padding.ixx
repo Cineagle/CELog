@@ -35,9 +35,9 @@ export namespace Clg
         PaddingProperty(PaddingProperty&&) noexcept = delete;
         PaddingProperty& operator=(PaddingProperty&&) noexcept = delete;
     public:
-        void padding(const Padding padding) &;
+        void padding(const Padding padding)&;
     protected:
-        std::atomic<std::shared_ptr<PaddingStrings>> paddingStrings;
+        std::atomic<std::shared_ptr<PaddingStrings>> paddingStrings_;
     };
 }
 
@@ -54,15 +54,15 @@ namespace Clg
 namespace Clg
 {
     PaddingProperty::PaddingProperty(const PaddingProperty& other) {
-        const auto snapshot = other.paddingStrings.load(std::memory_order_relaxed);
+        const auto snapshot = other.paddingStrings_.load(std::memory_order_relaxed);
         if (snapshot) {
-            paddingStrings.store(std::make_shared<PaddingStrings>(*snapshot),
+            paddingStrings_.store(std::make_shared<PaddingStrings>(*snapshot),
                 std::memory_order_relaxed);
         }
     }
 
-    void PaddingProperty::padding(const Padding padding) & {
+    void PaddingProperty::padding(const Padding padding)& {
         const auto ptr = std::make_shared<PaddingStrings>(padding);
-        paddingStrings.store(ptr, std::memory_order_relaxed);
+        paddingStrings_.store(ptr, std::memory_order_relaxed);
     }
 }

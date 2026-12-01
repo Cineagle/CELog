@@ -65,9 +65,9 @@ export namespace Clg::Test
         void tuneWarningEntry() &;
         void tuneErrorEntry() &;
     private:
-        std::shared_ptr<Output<>> console;
-        std::shared_ptr<Output<>> file;
-        std::shared_ptr<Output<>> debug;
+        std::shared_ptr<Output<>> console_;
+        std::shared_ptr<Output<>> file_;
+        std::shared_ptr<Output<>> debug_;
     };
 }
 

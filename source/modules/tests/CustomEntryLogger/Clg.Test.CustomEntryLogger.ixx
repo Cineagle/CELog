@@ -51,9 +51,9 @@ export namespace Clg::Test
         void tuneErrorEntry() &;
         void tuneCriticalEntry() &;
     private:
-        std::shared_ptr<Output<>> console;
-        std::shared_ptr<Output<>> file;
-        std::shared_ptr<Output<>> debug;
+        std::shared_ptr<Output<>> console_;
+        std::shared_ptr<Output<>> file_;
+        std::shared_ptr<Output<>> debug_;
     };
 }
 
@@ -96,7 +96,7 @@ namespace Clg::Test
     }
 
     void CustomEntryLogger::createOutputs() & {
-        console = ConsoleStringOutput::create(
+        console_ = ConsoleStringOutput::create(
             ConsoleDesc{
                 .consoleTitle{ L"CustomEntryLogger" },
                 .fontFaceName{ L"Cascadia Mono" },
@@ -104,10 +104,10 @@ namespace Clg::Test
             }
         );
 
-        file = FileStringOutput::create("CustomEntryLogger.txt",
+        file_ = FileStringOutput::create("CustomEntryLogger.txt",
             FileStringOutput::PathType::Relative);
 
-        debug = DebugStringOutput::create();
+        debug_ = DebugStringOutput::create();
     }
 
     void CustomEntryLogger::tune() & {
@@ -125,7 +125,7 @@ namespace Clg::Test
         entry->TimePointField::padding(Padding{ .spaceAfter{ 2 } });
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
 
-        entry->OutputManager::outputs(file, console);
+        entry->OutputManager::outputs(file_, console_);
     }
 
     void CustomEntryLogger::tuneErrorEntry() & {
@@ -139,7 +139,7 @@ namespace Clg::Test
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
         entry->ErrorCodeField::padding(Padding{ .breakAfter{ 1 } });
 
-        entry->OutputManager::outputs(debug, file, console);
+        entry->OutputManager::outputs(debug_, file_, console_);
     }
 
     void CustomEntryLogger::tuneCriticalEntry() & {
@@ -162,6 +162,6 @@ namespace Clg::Test
             vtSequence->enable();
         }
 
-        entry->OutputManager::outputs(file, console);
+        entry->OutputManager::outputs(file_, console_);
     }
 }

@@ -25,23 +25,23 @@ export namespace Clg::Test
         static std::shared_ptr<WindowsEventOutput> create();
         virtual void output(const std::vector<StringOutputFormat>& formatted) & override;
     private:
-        HANDLE event{};
-        std::mutex outputMutex;
+        HANDLE event_{};
+        std::mutex outputMutex_;
     };
 }
 
 namespace Clg::Test
 {
     WindowsEventOutput::WindowsEventOutput() {
-        event = RegisterEventSourceA(NULL, "CE::Test::Logger");
-        if (!event) {
+        event_ = RegisterEventSourceA(NULL, "CE::Test::Logger");
+        if (!event_) {
             throw Exception{ "`RegisterEventSourceA` failed." };
         }
     }
 
     WindowsEventOutput::~WindowsEventOutput() {
-        if (event) {
-            DeregisterEventSource(event);
+        if (event_) {
+            DeregisterEventSource(event_);
         }
     }
 
@@ -50,7 +50,7 @@ namespace Clg::Test
     }
 
     void WindowsEventOutput::output(const std::vector<StringOutputFormat>& formatted) & {
-        const std::lock_guard lock{ outputMutex };
+        const std::lock_guard lock{ outputMutex_ };
 
         for (const auto& item : formatted) {
             if (item.output && !item.output.value().empty()) {
@@ -58,15 +58,15 @@ namespace Clg::Test
                 
                 if (item.type) {
                     if (item.type.value().compare("Info") == 0) {
-                        ReportEventA(event, EVENTLOG_INFORMATION_TYPE, 0, 0, NULL, 1, 0,
+                        ReportEventA(event_, EVENTLOG_INFORMATION_TYPE, 0, 0, NULL, 1, 0,
                             msgs, NULL);
                     }
                     else if (item.type.value().compare("Error") == 0) {
-                        ReportEventA(event, EVENTLOG_ERROR_TYPE, 0, 0, NULL, 1, 0,
+                        ReportEventA(event_, EVENTLOG_ERROR_TYPE, 0, 0, NULL, 1, 0,
                             msgs, NULL);
                     }
                     else {
-                        ReportEventA(event, EVENTLOG_INFORMATION_TYPE, 0, 0, NULL, 1, 0,
+                        ReportEventA(event_, EVENTLOG_INFORMATION_TYPE, 0, 0, NULL, 1, 0,
                             msgs, NULL);
                     }
                 }

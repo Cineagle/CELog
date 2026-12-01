@@ -57,9 +57,9 @@ export namespace Clg::Test
         void tuneWarningEntry() &;
         void tuneErrorEntry() &;
     private:
-        std::shared_ptr<Output<>> console;
-        std::shared_ptr<Output<>> file;
-        std::shared_ptr<Output<>> debug;
+        std::shared_ptr<Output<>> console_;
+        std::shared_ptr<Output<>> file_;
+        std::shared_ptr<Output<>> debug_;
     };
 }
 
@@ -103,7 +103,7 @@ namespace Clg::Test
     }
 
     void ColoredLogger::createOutputs() & {
-        console = ConsoleStringOutput::create(
+        console_ = ConsoleStringOutput::create(
             ConsoleDesc{
                 .consoleTitle{ L"ColoredLogger" },
                 .fontFaceName{ L"Cascadia Mono" },
@@ -111,10 +111,10 @@ namespace Clg::Test
             }
         );
 
-        file = FileStringOutput::create("ColoredLogger.txt",
+        file_ = FileStringOutput::create("ColoredLogger.txt",
             FileStringOutput::PathType::Relative);
 
-        debug = DebugStringOutput::create();
+        debug_ = DebugStringOutput::create();
     }
 
     void ColoredLogger::tune() & {
@@ -165,7 +165,7 @@ namespace Clg::Test
             vtSequence->enable();
         }
 
-        entry->OutputManager::outputs(file, console);
+        entry->OutputManager::outputs(file_, console_);
     }
 
     void ColoredLogger::tuneWarningEntry() & {
@@ -188,7 +188,7 @@ namespace Clg::Test
             vtSequence->enable();
         }
 
-        entry->OutputManager::outputs(file, console);
+        entry->OutputManager::outputs(file_, console_);
     }
 
     void ColoredLogger::tuneErrorEntry() & {
@@ -218,7 +218,7 @@ namespace Clg::Test
             vtSequence->enable();
         }
 
-        entry->OutputManager::outputs(debug, file, console);
+        entry->OutputManager::outputs(debug_, file_, console_);
     }
 
     void ColoredLogger::changeInfoEntryStyle() & {

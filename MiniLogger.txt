@@ -1,0 +1,12 @@
+01.12.2026 22:16:01  info text 1
+01.12.2026 22:16:01  info text 2
+01.12.2026 22:16:01  warning text 1
+01.12.2026 22:16:01  warning text 2
+01.12.2026 22:16:01  error text 1
+*Last Error Code:*
+- Value: 0
+- Description: `The operation completed successfully.`
+01.12.2026 22:16:01  error text 2
+*Last Error Code:*
+- Value: 0
+- Description: `The operation completed successfully.`

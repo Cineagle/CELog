@@ -50,22 +50,22 @@ export namespace Clg
         auto prepare(this auto& self, StringLike auto&& message, const std::source_location& location);
         bool deliver(this auto& self, std::unique_ptr<InfoEntry<Mixins...>>&& entry);
         virtual void expose() & override;
-        auto format() &;
+        auto format()&;
     private:
-        static constexpr VTStyle style{
+        static constexpr VTStyle style_{
             .fgColor{
-                .red { 200 },
+                .red{ 200 },
                 .green{ 200 },
                 .blue{ 200 }
             },
             .bgColor{
-                .red { 12 },
+                .red{ 12 },
                 .green{ 12 },
                 .blue{ 12 }
             }
         };
-        static constexpr std::string_view type{ "Info" };
-        std::string vtBegin;
+        static constexpr std::string_view type_{ "Info" };
+        std::string vtBegin_;
     };
 }
 
@@ -73,7 +73,7 @@ namespace Clg
 {
     template <InfoEntryMixins... Mixins>
     InfoEntry<Mixins...>::InfoEntry() {
-        vtBegin = VTSequence::formVTBegin(style);
+        vtBegin_ = VTSequence::formVTBegin(style_);
     }
 
     template <InfoEntryMixins... Mixins>
@@ -92,7 +92,7 @@ namespace Clg
     bool InfoEntry<Mixins...>::info(
         this auto& self,
         Format format,
-        const std::source_location location) 
+        const std::source_location location)
     {
         return self.InfoEntry<Mixins...>::info(format.text, location);
     }
@@ -112,9 +112,9 @@ namespace Clg
         auto entry = std::make_unique<InfoEntry<Mixins...>>(self);
 
         const auto unpacker = [&]<typename T>() {
-            if (entry->T::enabled.load(std::memory_order_relaxed)) {
+            if (entry->T::enabled_.load(std::memory_order_relaxed)) {
                 entry->T::prepare(
-                    TypePrepare{ type },
+                    TypePrepare{ type_ },
                     LoggerNamePrepare{ self.loggerName },
                     MessagePrepare{ message },
                     LocationPrepare{ location }
@@ -122,14 +122,14 @@ namespace Clg
             }
         };
 
-        ((unpacker.operator()<Mixins>()), ...);
+        ((unpacker.operator() < Mixins > ()), ...);
 
         return entry;
     }
 
     template <InfoEntryMixins... Mixins>
     bool InfoEntry<Mixins...>::deliver(this auto& self, std::unique_ptr<InfoEntry<Mixins...>>&& entry) {
-        if (entry->Entry::outputScheme.load(std::memory_order_relaxed) == Scheme::Queue) {
+        if (entry->Entry::outputScheme_.load(std::memory_order_relaxed) == Scheme::Queue) {
             return self.enqueue(std::move(entry));
         }
         entry->expose();
@@ -137,33 +137,33 @@ namespace Clg
     }
 
     template <InfoEntryMixins... Mixins>
-    void InfoEntry<Mixins...>::expose() & {
+    void InfoEntry<Mixins...>::expose()& {
         this->OutputManager::output(format());
     }
 
     template <InfoEntryMixins... Mixins>
-    auto InfoEntry<Mixins...>::format() & {
+    auto InfoEntry<Mixins...>::format()& {
         std::vector<StringOutputFormat> formatted;
 
         const auto unpacker = [&]<typename T>() {
-            if (this->T::enabled.load(std::memory_order_relaxed)) {
+            if (this->T::enabled_.load(std::memory_order_relaxed)) {
 
                 static_assert(
                     std::same_as<
                     std::remove_cvref_t<decltype(this->T::format(std::declval<std::string_view>()))>,
                     StringOutputFormat>,
                     "`format` return type mismatch."
-                );
+                    );
 
-                auto item = this->T::format(vtBegin);
-                item.type.emplace(type);
-                item.style.emplace(style);
+                auto item = this->T::format(vtBegin_);
+                item.type.emplace(type_);
+                item.style.emplace(style_);
 
                 formatted.push_back(std::move(item));
             }
         };
 
-        ((unpacker.operator()<Mixins>()), ...);
+        ((unpacker.operator() < Mixins > ()), ...);
 
         return formatted;
     }

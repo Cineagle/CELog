@@ -47,10 +47,10 @@ export namespace Clg::Test
         void tuneInfoEntry() &;
         void tuneErrorEntry() &;
     private:
-        std::shared_ptr<Output<>> console;
-        std::shared_ptr<Output<>> file;
-        std::shared_ptr<Output<>> debug;
-        std::shared_ptr<Output<>> windowsEvent;
+        std::shared_ptr<Output<>> console_;
+        std::shared_ptr<Output<>> file_;
+        std::shared_ptr<Output<>> debug_;
+        std::shared_ptr<Output<>> windowsEvent_;
     };
 }
 
@@ -90,19 +90,19 @@ namespace Clg::Test
     }
 
     void CustomStringOutputLogger::createOutputs() & {
-        console = ConsoleStringOutput::create(
+        console_ = ConsoleStringOutput::create(
             ConsoleDesc{
                 .consoleTitle{ L"CustomStringOutputLogger" },
                 .fontFaceName{ L"Cascadia Mono" }
             }
         );
 
-        file = FileStringOutput::create("CustomStringOutputLogger.txt",
+        file_ = FileStringOutput::create("CustomStringOutputLogger.txt",
             FileStringOutput::PathType::Relative);
 
-        debug = DebugStringOutput::create();
+        debug_ = DebugStringOutput::create();
 
-        windowsEvent = Test::WindowsEventOutput::create();
+        windowsEvent_ = Test::WindowsEventOutput::create();
     }
 
     void CustomStringOutputLogger::tune() & {
@@ -119,7 +119,7 @@ namespace Clg::Test
         entry->TimePointField::padding(Padding{ .spaceAfter{ 2 } });
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
 
-        entry->OutputManager::outputs(file, console, windowsEvent);
+        entry->OutputManager::outputs(file_, console_, windowsEvent_);
     }
 
     void CustomStringOutputLogger::tuneErrorEntry() & {
@@ -133,6 +133,6 @@ namespace Clg::Test
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
         entry->ErrorCodeField::padding(Padding{ .breakAfter{ 1 } });
 
-        entry->OutputManager::outputs(debug, file, console, windowsEvent);
+        entry->OutputManager::outputs(debug_, file_, console_, windowsEvent_);
     }
 }

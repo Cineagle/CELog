@@ -52,7 +52,7 @@ export namespace Clg::Test
         virtual void expose() & override;
         auto format() &;
     private:
-        static constexpr VTStyle style{
+        static constexpr VTStyle style_{
             .fgColor{
                 .red { 20 },
                 .green{ 20 },
@@ -64,8 +64,8 @@ export namespace Clg::Test
                 .blue{ 100 }
             }
         };
-        static constexpr std::string_view type{ "Critical" };
-        std::string vtBegin;
+        static constexpr std::string_view type_{ "Critical" };
+        std::string vtBegin_;
     };
 }
 
@@ -73,7 +73,7 @@ namespace Clg::Test
 {
     template <CriticalEntryMixins... Mixins>
     CriticalEntry<Mixins...>::CriticalEntry() {
-        vtBegin = VTSequence::formVTBegin(style);
+        vtBegin_ = VTSequence::formVTBegin(style_);
     }
 
     template <CriticalEntryMixins... Mixins>
@@ -112,9 +112,9 @@ namespace Clg::Test
         auto entry = std::make_unique<CriticalEntry<Mixins...>>(self);
 
         const auto unpacker = [&]<typename T>() {
-            if (entry->T::enabled.load(std::memory_order_relaxed)) {
+            if (entry->T::enabled_.load(std::memory_order_relaxed)) {
                 entry->T::prepare(
-                    TypePrepare{ type },
+                    TypePrepare{ type_ },
                     LoggerNamePrepare{ self.loggerName },
                     MessagePrepare{ message },
                     LocationPrepare{ location }
@@ -131,7 +131,7 @@ namespace Clg::Test
     bool CriticalEntry<Mixins...>::deliver(this auto& self,
         std::unique_ptr<CriticalEntry<Mixins...>>&& entry) 
     {
-        if (entry->Entry::outputScheme.load(std::memory_order_relaxed) == Scheme::Queue) {
+        if (entry->Entry::outputScheme_.load(std::memory_order_relaxed) == Scheme::Queue) {
             return self.enqueue(std::move(entry));
         }
         entry->expose();
@@ -148,7 +148,7 @@ namespace Clg::Test
         std::vector<StringOutputFormat> formatted;
 
         const auto unpacker = [&]<typename T>() {
-            if (this->T::enabled.load(std::memory_order_relaxed)) {
+            if (this->T::enabled_.load(std::memory_order_relaxed)) {
 
                 static_assert(
                     std::same_as<
@@ -157,9 +157,9 @@ namespace Clg::Test
                     "`format` return type mismatch."
                     );
 
-                auto item = this->T::format(vtBegin);
-                item.type.emplace(type);
-                item.style.emplace(style);
+                auto item = this->T::format(vtBegin_);
+                item.type.emplace(type_);
+                item.style.emplace(style_);
 
                 formatted.push_back(std::move(item));
             }

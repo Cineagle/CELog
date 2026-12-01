@@ -83,22 +83,22 @@ export namespace Clg
         static  std::string convertToHexString(const Bytes& bytes, const std::size_t count);
 
         virtual void expose() & override;
-        auto format() &;
+        auto format()&;
     private:
-        static constexpr VTStyle style{
+        static constexpr VTStyle style_{
             .fgColor{
-                .red { 200 },
+                .red{ 200 },
                 .green{ 200 },
                 .blue{ 200 }
             },
             .bgColor{
-                .red { 12 },
+                .red{ 12 },
                 .green{ 12 },
                 .blue{ 12 }
             }
         };
-        static constexpr std::string_view type{ "Bytes" };
-        std::string vtBegin;
+        static constexpr std::string_view type_{ "Bytes" };
+        std::string vtBegin_;
     };
 }
 
@@ -106,7 +106,7 @@ namespace Clg
 {
     template <BytesEntryMixins... Mixins>
     BytesEntry<Mixins...>::BytesEntry() {
-        vtBegin = VTSequence::formVTBegin(style);
+        vtBegin_ = VTSequence::formVTBegin(style_);
     }
 
     template <BytesEntryMixins... Mixins>
@@ -125,7 +125,7 @@ namespace Clg
 
     template <BytesEntryMixins... Mixins>
     bool BytesEntry<Mixins...>::bytes(
-        this auto& self, 
+        this auto& self,
         Format format,
         const void* address,
         const std::size_t count,
@@ -146,8 +146,8 @@ namespace Clg
 
     template <BytesEntryMixins... Mixins>
     auto BytesEntry<Mixins...>::prepare(
-        this auto& self, 
-        StringLike auto&& message, 
+        this auto& self,
+        StringLike auto&& message,
         const void* address,
         const std::size_t count,
         const std::source_location& location)
@@ -166,13 +166,13 @@ namespace Clg
 
         std::string formed{ std::forward<decltype(message)>(message) };
         formed.append(self.BytesEntry<Mixins...>::formBytes(address, count));
-        
+
         auto entry = std::make_unique<BytesEntry<Mixins...>>(self);
 
         const auto unpacker = [&]<typename T>() {
-            if (entry->T::enabled.load(std::memory_order_relaxed)) {
+            if (entry->T::enabled_.load(std::memory_order_relaxed)) {
                 entry->T::prepare(
-                    TypePrepare{ type },
+                    TypePrepare{ type_ },
                     LoggerNamePrepare{ self.loggerName },
                     MessagePrepare{ formed },
                     LocationPrepare{ location }
@@ -180,17 +180,17 @@ namespace Clg
             }
         };
 
-        ((unpacker.operator()<Mixins>()), ...);
+        ((unpacker.operator() < Mixins > ()), ...);
 
         return entry;
     }
 
     template <BytesEntryMixins... Mixins>
     bool BytesEntry<Mixins...>::deliver(
-        this auto& self, 
+        this auto& self,
         std::unique_ptr<BytesEntry<Mixins...>>&& entry)
     {
-        if (entry->Entry::outputScheme.load(std::memory_order_relaxed) == Scheme::Queue) {
+        if (entry->Entry::outputScheme_.load(std::memory_order_relaxed) == Scheme::Queue) {
             return self.enqueue(std::move(entry));
         }
         entry->expose();
@@ -207,7 +207,7 @@ namespace Clg
 
     template <BytesEntryMixins... Mixins>
     BytesEntry<Mixins...>::Protections BytesEntry<Mixins...>::makeMemoryReadable(
-        const void* address, const std::size_t count) 
+        const void* address, const std::size_t count)
     {
         Protections protections;
 
@@ -236,7 +236,7 @@ namespace Clg
 
             if (!VirtualProtect(overlapBegin, overlapSize, PAGE_EXECUTE_READWRITE, &protect)) {
                 throw Exception{ std::format("`VirtualProtect` modify failed at `overlapBegin`: {:p}. "
-                    "`overlapSize`: {}. `address`: {:p}. `count`: {}", overlapBegin, overlapSize, 
+                    "`overlapSize`: {}. `address`: {:p}. `count`: {}", overlapBegin, overlapSize,
                     address, count) };
             }
 
@@ -250,7 +250,7 @@ namespace Clg
 
     template <BytesEntryMixins... Mixins>
     BytesEntry<Mixins...>::Bytes BytesEntry<Mixins...>::readMemory(
-        const void* address, 
+        const void* address,
         const std::size_t count)
     {
         Bytes buffer(count);
@@ -261,17 +261,17 @@ namespace Clg
     template <BytesEntryMixins... Mixins>
     void BytesEntry<Mixins...>::restoreMemoryProtections(
         const Protections& protections,
-        const void* address, 
+        const void* address,
         const std::size_t count)
     {
         for (auto [restoreAddress, restoreProtect, restoreSize] : protections) {
-            if (!VirtualProtect(restoreAddress, restoreSize, restoreProtect, 
-                &restoreProtect)) 
+            if (!VirtualProtect(restoreAddress, restoreSize, restoreProtect,
+                &restoreProtect))
             {
-                throw Exception{ 
+                throw Exception{
                     std::format("`VirtualProtect` restore failed at `restoreAddress`: {:p}. "
-                    "`restoreSize`: {}. `address`: {:p}. `count`: {}", restoreAddress, 
-                        restoreSize, address, count) 
+                    "`restoreSize`: {}. `address`: {:p}. `count`: {}", restoreAddress,
+                        restoreSize, address, count)
                 };
             }
         }
@@ -279,8 +279,8 @@ namespace Clg
 
     template <BytesEntryMixins... Mixins>
     std::string BytesEntry<Mixins...>::convertToHexString(
-        const Bytes& bytes, 
-        const std::size_t count) 
+        const Bytes& bytes,
+        const std::size_t count)
     {
         std::string text(count * 3 - 1, '\0');
 
@@ -301,33 +301,33 @@ namespace Clg
     }
 
     template <BytesEntryMixins... Mixins>
-    void BytesEntry<Mixins...>::expose() & {
+    void BytesEntry<Mixins...>::expose()& {
         this->OutputManager::output(format());
     }
 
     template <BytesEntryMixins... Mixins>
-    auto BytesEntry<Mixins...>::format() & {
+    auto BytesEntry<Mixins...>::format()& {
         std::vector<StringOutputFormat> formatted;
 
         const auto unpacker = [&]<typename T>() {
-            if (this->T::enabled.load(std::memory_order_relaxed)) {
+            if (this->T::enabled_.load(std::memory_order_relaxed)) {
 
                 static_assert(
                     std::same_as<
                     std::remove_cvref_t<decltype(this->T::format(std::declval<std::string_view>()))>,
                     StringOutputFormat>,
                     "`format` return type mismatch."
-                );
+                    );
 
-                auto item = this->T::format(vtBegin);
-                item.type.emplace(type);
-                item.style.emplace(style);
+                auto item = this->T::format(vtBegin_);
+                item.type.emplace(type_);
+                item.style.emplace(style_);
 
                 formatted.push_back(std::move(item));
             }
         };
 
-        ((unpacker.operator()<Mixins>()), ...);
+        ((unpacker.operator() < Mixins > ()), ...);
 
         return formatted;
     }

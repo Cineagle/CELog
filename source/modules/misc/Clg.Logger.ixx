@@ -19,7 +19,7 @@ export namespace Clg
 
     template <LoggerMixins... Mixins>
     class Logger :
-        public Mixins... 
+        public Mixins...
     {
     public:
         using Scheme = Queue::Scheme;
@@ -27,8 +27,8 @@ export namespace Clg
         virtual ~Logger() = default;
     protected:
         Logger(
-            StringLike auto&& loggerName, 
-            ForwardedAs<std::shared_ptr<ExceptionQueue>> auto&& exceptionQueue, 
+            StringLike auto&& loggerName,
+            ForwardedAs<std::shared_ptr<ExceptionQueue>> auto&& exceptionQueue,
             const Scheme queueScheme,
             const std::size_t queueCapacity
         );
@@ -40,15 +40,15 @@ export namespace Clg
         Logger& operator=(Logger&&) noexcept = delete;
     public:
         bool valid() const& noexcept;
-        std::size_t capacity() const & noexcept;
-        std::size_t occupancy() const & noexcept;
+        std::size_t capacity() const& noexcept;
+        std::size_t occupancy() const& noexcept;
         std::thread::id threadID() const& noexcept;
 
-        bool enqueue(std::unique_ptr<Entry>&& entry) &;
+        bool enqueue(std::unique_ptr<Entry>&& entry)&;
     public:
         const std::string loggerName;
     private:
-        Queue queue;
+        Queue queue_;
     };
 }
 
@@ -58,38 +58,38 @@ namespace Clg
     Logger<Mixins...>::Logger(
         StringLike auto&& loggerName,
         ForwardedAs<std::shared_ptr<ExceptionQueue>> auto&& exceptionQueue,
-        const Scheme queueScheme, 
+        const Scheme queueScheme,
         const std::size_t queueCapacity) :
 
         loggerName{ std::forward<decltype(loggerName)>(loggerName) },
-        queue{ std::forward<decltype(exceptionQueue)>(exceptionQueue), queueScheme, queueCapacity }
+        queue_{ std::forward<decltype(exceptionQueue)>(exceptionQueue), queueScheme, queueCapacity }
     {}
 
     template <LoggerMixins... Mixins>
     bool Logger<Mixins...>::valid() const& noexcept {
-        return queue.valid();
+        return queue_.valid();
     }
 
     template <LoggerMixins... Mixins>
-    std::size_t Logger<Mixins...>::capacity() const & noexcept {
-        return queue.capacity();
+    std::size_t Logger<Mixins...>::capacity() const& noexcept {
+        return queue_.capacity();
     }
 
     template <LoggerMixins... Mixins>
-    std::size_t Logger<Mixins...>::occupancy() const & noexcept {
-        return queue.occupancy();
+    std::size_t Logger<Mixins...>::occupancy() const& noexcept {
+        return queue_.occupancy();
     }
 
     template <LoggerMixins... Mixins>
     std::thread::id Logger<Mixins...>::threadID() const& noexcept {
-        return queue.threadID();
+        return queue_.threadID();
     }
 
     template <LoggerMixins... Mixins>
-    bool Logger<Mixins...>::enqueue(std::unique_ptr<Entry>&& entry) & {
+    bool Logger<Mixins...>::enqueue(std::unique_ptr<Entry>&& entry)& {
         if (!entry) {
             throw Exception{ "`entry` is empty." };
         }
-        return queue.enqueue(std::move(entry));
+        return queue_.enqueue(std::move(entry));
     }
 }

@@ -55,10 +55,10 @@ export namespace Clg::Test
         void tuneErrorEntry() &;
         void tuneValueEntry() &;
     private:
-        std::shared_ptr<Output<>> console;
-        std::shared_ptr<Output<>> file;
-        std::shared_ptr<Output<>> debug;
-        std::shared_ptr<Output<std::vector<std::byte>>> binaryFile;
+        std::shared_ptr<Output<>> console_;
+        std::shared_ptr<Output<>> file_;
+        std::shared_ptr<Output<>> debug_;
+        std::shared_ptr<Output<std::vector<std::byte>>> binaryFile_;
     };
 }
 
@@ -102,19 +102,19 @@ namespace Clg::Test
     }
 
     void BinaryOutputLogger::createOutputs() & {
-        console = ConsoleStringOutput::create(
+        console_ = ConsoleStringOutput::create(
             ConsoleDesc{
                 .consoleTitle{ L"BinaryOutputLogger" },
                 .fontFaceName{ L"Cascadia Mono" }
             }
         );
 
-        file = FileStringOutput::create("BinaryOutputLogger 1.txt",
+        file_ = FileStringOutput::create("BinaryOutputLogger 1.txt",
             FileStringOutput::PathType::Relative);
 
-        debug = DebugStringOutput::create();
+        debug_ = DebugStringOutput::create();
 
-        binaryFile = BinaryOutputFile::create("BinaryOutputLogger 2.txt", 
+        binaryFile_ = BinaryOutputFile::create("BinaryOutputLogger 2.txt", 
             BinaryOutputFile::PathType::Relative);
     }
 
@@ -134,7 +134,7 @@ namespace Clg::Test
         entry->TimePointField::padding(Padding{ .spaceAfter{ 2 } });
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
 
-        entry->OutputManager::outputs(file, console);
+        entry->OutputManager::outputs(file_, console_);
     }
 
     void BinaryOutputLogger::tuneWarningEntry() & {
@@ -146,7 +146,7 @@ namespace Clg::Test
         entry->TimePointField::padding(Padding{ .spaceAfter{ 2 } });
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
 
-        entry->OutputManager::outputs(file, console);
+        entry->OutputManager::outputs(file_, console_);
     }
 
     void BinaryOutputLogger::tuneErrorEntry() & {
@@ -160,12 +160,12 @@ namespace Clg::Test
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
         entry->ErrorCodeField::padding(Padding{ .breakAfter{ 1 } });
 
-        entry->OutputManager::outputs(debug, file, console);
+        entry->OutputManager::outputs(debug_, file_, console_);
     }
 
     void BinaryOutputLogger::tuneValueEntry() & {
         const auto entry = static_cast<ValueEntry*>(this);
 
-        entry->OutputManager::outputs(binaryFile);
+        entry->OutputManager::outputs(binaryFile_);
     }
 }

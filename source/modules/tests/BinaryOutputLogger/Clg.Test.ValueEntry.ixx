@@ -29,7 +29,7 @@ export namespace Clg::Test
         bool deliver(this auto& self, std::unique_ptr<ValueEntry>&& entry);
         virtual void expose() & override;
     private:
-        std::vector<std::byte> bytes;
+        std::vector<std::byte> bytes_;
     };
 }
 
@@ -49,14 +49,14 @@ namespace Clg::Test
         }
 
         auto entry = std::make_unique<ValueEntry>(self);
-        entry->bytes.resize(sizeof(T));
-        std::memcpy(entry->bytes.data(), address, sizeof(T));
+        entry->bytes_.resize(sizeof(T));
+        std::memcpy(entry->bytes_.data(), address, sizeof(T));
 
         return entry;
     }
 
     bool ValueEntry::deliver(this auto& self, std::unique_ptr<ValueEntry>&& entry) {
-        if (entry->Entry::outputScheme.load(std::memory_order_relaxed) == Scheme::Queue) {
+        if (entry->Entry::outputScheme_.load(std::memory_order_relaxed) == Scheme::Queue) {
             return self.enqueue(std::move(entry));
         }
         entry->expose();
@@ -64,6 +64,6 @@ namespace Clg::Test
     }
 
     void ValueEntry::expose() & {
-        this->OutputManager::output(bytes);
+        this->OutputManager::output(bytes_);
     }
 }

@@ -104,9 +104,9 @@ export namespace Clg::Test
         void tuneTraceEntry() &;
         void tuneBytesEntry() &;
     private:
-        std::shared_ptr<Output<>> console;
-        std::shared_ptr<Output<>> file;
-        std::shared_ptr<Output<>> debug;
+        std::shared_ptr<Output<>> console_;
+        std::shared_ptr<Output<>> file_;
+        std::shared_ptr<Output<>> debug_;
     };
 }
 
@@ -172,7 +172,7 @@ namespace Clg::Test
     }
 
     void MaxiLogger::createOutputs() & {
-        console = ConsoleStringOutput::create(
+        console_ = ConsoleStringOutput::create(
             ConsoleDesc{
                 .consoleTitle{ L"ColoredLogger" },
                 .fontFaceName{ L"Cascadia Mono" },
@@ -180,10 +180,10 @@ namespace Clg::Test
             }
         );
 
-        file = FileStringOutput::create("MaxiLogger.txt",
+        file_ = FileStringOutput::create("MaxiLogger.txt",
             FileStringOutput::PathType::Relative);
 
-        debug = DebugStringOutput::create();
+        debug_ = DebugStringOutput::create();
     }
 
     void MaxiLogger::tune() & {
@@ -253,7 +253,7 @@ namespace Clg::Test
             vtSequence->enable();
         }
 
-        entry->OutputManager::outputs(console, file, debug);
+        entry->OutputManager::outputs(console_, file_, debug_);
     }
 
     void MaxiLogger::tuneSuccessEntry() & {
@@ -312,7 +312,7 @@ namespace Clg::Test
             vtSequence->enable();
         }
 
-        entry->OutputManager::outputs(console, file, debug);
+        entry->OutputManager::outputs(console_, file_, debug_);
     }
 
     void MaxiLogger::tuneWarningEntry() & {
@@ -371,7 +371,7 @@ namespace Clg::Test
             vtSequence->enable();
         }
 
-        entry->OutputManager::outputs(console, file, debug);
+        entry->OutputManager::outputs(console_, file_, debug_);
     }
 
     void MaxiLogger::tuneErrorEntry() & {
@@ -430,14 +430,14 @@ namespace Clg::Test
             vtSequence->enable();
         }
 
-        entry->OutputManager::outputs(console, file, debug);
+        entry->OutputManager::outputs(console_, file_, debug_);
     }
 
     void MaxiLogger::tuneLinesEntry() & {
         const auto entry = static_cast<LinesEntry<MessageField>*>(this);
 
         entry->MessageField::enable();
-        entry->OutputManager::outputs(console, file, debug);
+        entry->OutputManager::outputs(console_, file_, debug_);
     }
 
     void MaxiLogger::tuneSequenceEntry() & {
@@ -445,7 +445,7 @@ namespace Clg::Test
 
         entry->MessageField::enable();
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
-        entry->OutputManager::outputs(console, file, debug);
+        entry->OutputManager::outputs(console_, file_, debug_);
     }
 
     void MaxiLogger::tuneTraceEntry() & {
@@ -453,7 +453,7 @@ namespace Clg::Test
 
         entry->MessageField::enable();
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
-        entry->OutputManager::outputs(console, file, debug);
+        entry->OutputManager::outputs(console_, file_, debug_);
     }
 
     void MaxiLogger::tuneBytesEntry() & {
@@ -475,6 +475,6 @@ namespace Clg::Test
             );
         }
 
-        entry->OutputManager::outputs(console, file, debug);
+        entry->OutputManager::outputs(console_, file_, debug_);
     }
 }

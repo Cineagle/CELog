@@ -20,18 +20,18 @@ export namespace Clg
         void scheme(const Scheme scheme);
         virtual void expose() & = 0;
     protected:
-        std::atomic<Scheme> outputScheme{ Scheme::Queue };
+        std::atomic<Scheme> outputScheme_{ Scheme::Queue };
     };
 }
 
 namespace Clg
 {
     Entry::Entry(const Entry& other) {
-        outputScheme.store(other.outputScheme.load(std::memory_order_relaxed), 
+        outputScheme_.store(other.outputScheme_.load(std::memory_order_relaxed),
             std::memory_order_relaxed);
     }
 
     void Entry::scheme(const Scheme scheme) {
-        outputScheme.store(scheme, std::memory_order_relaxed);
+        outputScheme_.store(scheme, std::memory_order_relaxed);
     }
 }

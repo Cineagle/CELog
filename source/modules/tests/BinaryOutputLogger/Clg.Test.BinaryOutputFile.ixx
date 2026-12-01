@@ -43,8 +43,8 @@ export namespace Clg::Test
     private:
         void writeToFile() &;
     private:
-        std::vector<std::byte> buffer;
-        std::mutex outputMutex;
+        std::vector<std::byte> buffer_;
+        std::mutex outputMutex_;
     };
 }
 
@@ -82,17 +82,17 @@ namespace Clg::Test
     }
 
     void BinaryOutputFile::output(const std::vector<std::byte>& formatted) & {
-        const std::lock_guard lock{ outputMutex };
+        const std::lock_guard lock{ outputMutex_ };
 
-        buffer.append_range(formatted);
+        buffer_.append_range(formatted);
 
-        if (flushSize && buffer.size() >= flushSize) {
+        if (flushSize_ && buffer_.size() >= flushSize_) {
             writeToFile();
         }
     }
 
     void BinaryOutputFile::writeToFile() & {
-        file.write(reinterpret_cast<const char*>(buffer.data()), buffer.size());
-        buffer.clear();
+        file_.write(reinterpret_cast<const char*>(buffer_.data()), buffer_.size());
+        buffer_.clear();
     }
 }

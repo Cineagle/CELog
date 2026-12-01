@@ -25,35 +25,35 @@ export namespace Clg
         static std::shared_ptr<DebugStringOutput> create();
         virtual void output(const std::vector<StringOutputFormat>& formatted) & override;
     private:
-        inline static std::mutex createdMutex;
-        inline static bool created{};
+        inline static std::mutex createdMutex_;
+        inline static bool created_{};
 
-        std::mutex outputMutex;
+        std::mutex outputMutex_;
     };
 }
 
 namespace Clg
 {
     DebugStringOutput::~DebugStringOutput() {
-        const std::lock_guard lock{ createdMutex };
-        created = false;
+        const std::lock_guard lock{ createdMutex_ };
+        created_ = false;
     }
 
     std::shared_ptr<DebugStringOutput> DebugStringOutput::create() {
-        const std::lock_guard lock{ createdMutex };
+        const std::lock_guard lock{ createdMutex_ };
 
-        if (created) {
+        if (created_) {
             throw Exception{ "`DebugStringOutput` class accept only one instance." };
         }
 
         auto ptr = std::make_shared<DebugStringOutput>();
-        created = true;
+        created_ = true;
 
         return std::move(ptr);
     }
 
-    void DebugStringOutput::output(const std::vector<StringOutputFormat>& formatted) & {
-        const std::lock_guard lock{ outputMutex };
+    void DebugStringOutput::output(const std::vector<StringOutputFormat>& formatted)& {
+        const std::lock_guard lock{ outputMutex_ };
 
         for (const auto& item : formatted) {
             if (item.output && !item.output.value().empty()) {

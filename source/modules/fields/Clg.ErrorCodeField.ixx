@@ -28,12 +28,12 @@ export namespace Clg
         void enable() & noexcept;
         void disable() & noexcept;
     protected:
-        void prepare(auto&&... args) &;
-        StringOutputFormat format(const std::string_view entryVTBegin) const &;
+        void prepare(auto&&... args)&;
+        StringOutputFormat format(const std::string_view entryVTBegin) const&;
     protected:
-        std::atomic<bool> enabled{};
+        std::atomic<bool> enabled_{};
     private:
-        std::optional<std::error_code> errorCode;
+        std::optional<std::error_code> errorCode_;
     };
 }
 
@@ -43,25 +43,25 @@ namespace Clg
         PaddingProperty{ other },
         VTSequence{ other }
     {
-        enabled.store(other.enabled.load(std::memory_order_relaxed), std::memory_order_relaxed);
+        enabled_.store(other.enabled_.load(std::memory_order_relaxed), std::memory_order_relaxed);
     }
 
     void ErrorCodeField::enable() & noexcept {
-        enabled.store(true, std::memory_order_relaxed);
+        enabled_.store(true, std::memory_order_relaxed);
     }
 
     void ErrorCodeField::disable() & noexcept {
-        enabled.store(false, std::memory_order_relaxed);
+        enabled_.store(false, std::memory_order_relaxed);
     }
 
-    void ErrorCodeField::prepare(auto&&... args) & {
-        errorCode.emplace(static_cast<int>(GetLastError()), std::system_category());
+    void ErrorCodeField::prepare(auto&&... args)& {
+        errorCode_.emplace(static_cast<int>(GetLastError()), std::system_category());
     }
 
-    StringOutputFormat ErrorCodeField::format(const std::string_view entryVTBegin) const & {
+    StringOutputFormat ErrorCodeField::format(const std::string_view entryVTBegin) const& {
         std::string text;
 
-        const auto paddingSnapshot = paddingStrings.load(std::memory_order_relaxed);
+        const auto paddingSnapshot = paddingStrings_.load(std::memory_order_relaxed);
         if (paddingSnapshot) {
             text.append(paddingSnapshot->breakBefore);
             text.append(paddingSnapshot->spaceBefore);
@@ -70,10 +70,10 @@ namespace Clg
         text.append("*Last Error Code:*");
 
         text.append("\n- Value: ");
-        text.append(std::to_string(errorCode.value().value()));
+        text.append(std::to_string(errorCode_.value().value()));
 
         text.append("\n- Description: `");
-        text.append(errorCode.value().message());
+        text.append(errorCode_.value().message());
         text.push_back('`');
 
         if (paddingSnapshot) {
@@ -83,8 +83,8 @@ namespace Clg
 
         StringOutputFormat formatted;
 
-        if (VTSequence::enabled.load(std::memory_order_relaxed)) {
-            const auto userVTBegin = vtBegin.load(std::memory_order_relaxed);
+        if (VTSequence::enabled_.load(std::memory_order_relaxed)) {
+            const auto userVTBegin = vtBegin_.load(std::memory_order_relaxed);
             if (userVTBegin) {
                 formatted.vtBegin.emplace(std::move(*userVTBegin));
             }

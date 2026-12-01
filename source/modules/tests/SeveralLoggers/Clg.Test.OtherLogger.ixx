@@ -43,7 +43,7 @@ export namespace Clg::Test
         void tune() &;
         void tuneInfoEntry() &;
     private:
-        std::shared_ptr<Output<>> file;
+        std::shared_ptr<Output<>> file_;
     };
 }
 
@@ -80,7 +80,7 @@ namespace Clg::Test
     }
 
     void OtherLogger::createOutput() & {
-        file = FileStringOutput::create("OtherLogger.txt",
+        file_ = FileStringOutput::create("OtherLogger.txt",
             FileStringOutput::PathType::Relative);
     }
 
@@ -100,6 +100,6 @@ namespace Clg::Test
         entry->LoggerNameField::padding(Padding{ .spaceAfter{ 2 } });
         entry->MessageField::padding(Padding{ .breakAfter{ 1 } });
 
-        entry->OutputManager::outputs(file);
+        entry->OutputManager::outputs(file_);
     }
 }

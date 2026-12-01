@@ -29,26 +29,26 @@ export namespace Clg
         File(File&&) noexcept = delete;
         File& operator=(File&&) noexcept = delete;
     private:
-        void openFile() &;
-        void parseCmdConfig(const std::string_view id) &;
-        void parseCmdTokens() &;
+        void openFile()&;
+        void parseCmdConfig(const std::string_view id)&;
+        void parseCmdTokens()&;
         static std::string toMultiByte(const std::wstring_view text);
-        void parsePath(const std::string_view id, const std::string_view token) &;
-        void parsePathType(const std::string_view id, const std::string_view token) &;
-        void parseFlushSize(const std::string_view id, const std::string_view token) &;
-        void parseOpenMode(const std::string_view id, const std::string_view token) &;
+        void parsePath(const std::string_view id, const std::string_view token)&;
+        void parsePathType(const std::string_view id, const std::string_view token)&;
+        void parseFlushSize(const std::string_view id, const std::string_view token)&;
+        void parseOpenMode(const std::string_view id, const std::string_view token)&;
     protected:
-        std::ofstream file;
-        std::size_t flushSize{};
+        std::ofstream file_;
+        std::size_t flushSize_{};
     private:
-        inline static std::mutex pathMutex;
-        inline static std::unordered_set<std::string> paths;
+        inline static std::mutex pathMutex_;
+        inline static std::unordered_set<std::string> paths_;
 
-        std::string path;
-        PathType pathType{ PathType::Relative };
-        std::ios_base::openmode openMode{};
-        std::vector<std::string> tokens;
-        std::string finalPath;
+        std::string path_;
+        PathType pathType_{ PathType::Relative };
+        std::ios_base::openmode openMode_{};
+        std::vector<std::string> tokens_;
+        std::string finalPath_;
     };
 }
 
@@ -60,12 +60,12 @@ namespace Clg
         const std::size_t flushSize,
         const std::ios_base::openmode openMode) :
 
-        path{ std::forward<decltype(path)>(path) },
-        pathType{ pathType },
-        flushSize{ flushSize },
-        openMode{ openMode }
+        path_{ std::forward<decltype(path)>(path) },
+        pathType_{ pathType },
+        flushSize_{ flushSize },
+        openMode_{ openMode }
     {
-        if (this->path.empty()) {
+        if (path_.empty()) {
             throw Exception{ "`path` is empty." };
         }
         openFile();
@@ -77,20 +77,20 @@ namespace Clg
     }
 
     File::~File() {
-        const std::lock_guard lock{ pathMutex };
-        paths.erase(finalPath);
+        const std::lock_guard lock{ pathMutex_ };
+        paths_.erase(finalPath_);
     }
 
-    void File::openFile() & {
-        std::filesystem::path systemPath{ path };
+    void File::openFile()& {
+        std::filesystem::path systemPath{ path_ };
 
         if (!systemPath.is_absolute()) {
-            switch (pathType) {
+            switch (pathType_) {
             case PathType::Relative:
-                systemPath = std::filesystem::current_path() / path;
+                systemPath = std::filesystem::current_path() / path_;
                 break;
             case PathType::Temp:
-                systemPath = std::filesystem::temp_directory_path() / path;
+                systemPath = std::filesystem::temp_directory_path() / path_;
                 break;
             }
         }
@@ -109,27 +109,27 @@ namespace Clg
             }
         }
 
-        const std::lock_guard lock{ pathMutex };
-        finalPath = systemPath.string();
-        if (paths.contains(finalPath)) {
+        const std::lock_guard lock{ pathMutex_ };
+        finalPath_ = systemPath.string();
+        if (paths_.contains(finalPath_)) {
             throw Exception{ "`path` is already in use." };
         }
-        paths.emplace(finalPath);
+        paths_.emplace(finalPath_);
 
-        file.open(systemPath, openMode);
-        if (!file.is_open()) {
-            throw Exception{ std::format("Failed to open `file` for writing. `path`: {}.", path) };
+        file_.open(systemPath, openMode_);
+        if (!file_.is_open()) {
+            throw Exception{ std::format("Failed to open `file` for writing. `path`: {}.", path_) };
         }
     }
 
-    void File::parseCmdConfig(const std::string_view id) & {
+    void File::parseCmdConfig(const std::string_view id)& {
         if (id.empty()) {
             throw Exception{ "`id` is empty." };
         }
 
         parseCmdTokens();
 
-        for (const auto& token : tokens | std::views::drop(1)) {
+        for (const auto& token : tokens_ | std::views::drop(1)) {
             parsePath(id, token);
             parsePathType(id, token);
             parseFlushSize(id, token);
@@ -137,7 +137,7 @@ namespace Clg
         }
     }
 
-    void File::parseCmdTokens() & {
+    void File::parseCmdTokens()& {
         int count{};
         const auto args = CommandLineToArgvW(GetCommandLineW(), &count);
 
@@ -146,7 +146,7 @@ namespace Clg
         }
 
         for (int i{}; i < count; ++i) {
-            tokens.push_back(toMultiByte(args[i]));
+            tokens_.push_back(toMultiByte(args[i]));
         }
 
         if (LocalFree(args)) {
@@ -176,7 +176,7 @@ namespace Clg
         return converted;
     }
 
-    void File::parsePath(const std::string_view id, const std::string_view token) & {
+    void File::parsePath(const std::string_view id, const std::string_view token)& {
         const auto key = "--" + std::string{ id } + ".path=";
         if (!token.contains(key)) {
             return;
@@ -187,10 +187,10 @@ namespace Clg
             throw Exception{ std::format("`path` is empty for `id`: {}. `token`: {}.", id, token) };
         }
 
-        path = value;
+        path_ = value;
     }
 
-    void File::parsePathType(const std::string_view id, const std::string_view token) & {
+    void File::parsePathType(const std::string_view id, const std::string_view token)& {
         const auto key = "--" + std::string{ id } + ".pathType=";
         if (!token.contains(key)) {
             return;
@@ -203,10 +203,10 @@ namespace Clg
         }
 
         if (value.contains("Relative")) {
-            pathType = PathType::Relative;
+            pathType_ = PathType::Relative;
         }
         else if (value.contains("Temp")) {
-            pathType = PathType::Temp;
+            pathType_ = PathType::Temp;
         }
         else {
             throw Exception{ std::format("Invalid `pathType` value: {}. For `id`: {}. `token`: {}.",
@@ -214,7 +214,7 @@ namespace Clg
         }
     }
 
-    void File::parseFlushSize(const std::string_view id, const std::string_view token) & {
+    void File::parseFlushSize(const std::string_view id, const std::string_view token)& {
         const auto key = "--" + std::string{ id } + ".flushSize=";
         if (!token.contains(key)) {
             return;
@@ -226,7 +226,7 @@ namespace Clg
                 token) };
         }
 
-        const auto [ptr, ec] = std::from_chars(value.data(), value.data() + value.size(), flushSize);
+        const auto [ptr, ec] = std::from_chars(value.data(), value.data() + value.size(), flushSize_);
 
         if (ec != std::errc{}) {
             throw Exception{ std::format("Invalid `flushSize` value: {}. For `id`: {}. `token`: {}.",
@@ -234,7 +234,7 @@ namespace Clg
         }
     }
 
-    void File::parseOpenMode(const std::string_view id, const std::string_view token) & {
+    void File::parseOpenMode(const std::string_view id, const std::string_view token)& {
         const auto key = "--" + std::string{ id } + ".openMode=";
         if (!token.contains(key)) {
             return;
@@ -257,11 +257,11 @@ namespace Clg
 
         for (const auto& pair : pairs) {
             if (value.contains(pair.first)) {
-                openMode |= pair.second;
+                openMode_ |= pair.second;
             }
         }
 
-        if (!openMode) {
+        if (!openMode_) {
             throw Exception{ std::format("Invalid `openMode` value: {}. For `id`: {}. `token`: {}.",
                 value, id, token) };
         }

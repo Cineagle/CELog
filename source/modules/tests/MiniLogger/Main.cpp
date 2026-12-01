@@ -45,8 +45,11 @@ void checkExceptionQueue(std::shared_ptr<Clg::ExceptionQueue> exQueue) {
     }
 }
 
-int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LPWSTR lpCmdLine, 
-    _In_ int nCmdShow) 
+int WINAPI wWinMain(
+    _In_ HINSTANCE hInstance,
+    _In_opt_ HINSTANCE hPrevInstance,
+    _In_ LPWSTR lpCmdLine, 
+    _In_ int nCmdShow)
 {
     try {
         const auto exQueue = Clg::ExceptionQueue::create();

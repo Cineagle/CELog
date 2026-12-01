@@ -40,13 +40,13 @@
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
-    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
-    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>v145</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
@@ -180,6 +180,8 @@
     <ClCompile Include="source\modules\prepares\Clg.LoggerNamePrepare.ixx" />
     <ClCompile Include="source\modules\prepares\Clg.MessagePrepare.ixx" />
     <ClCompile Include="source\modules\prepares\Clg.TypePrepare.ixx" />
+    <ClCompile Include="source\modules\tests\MiniLogger\Clg.Test.MiniLogger.ixx" />
+    <ClCompile Include="source\modules\tests\MiniLogger\Main.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="source\readme\About.md" />

@@ -33,13 +33,13 @@ export namespace Clg
     protected:
         template <typename... Ts>
             requires LocationFieldPrepareSupport<Ts...>
-        void prepare(Ts&&... args) &;
+        void prepare(Ts&&... args)&;
 
-        StringOutputFormat format(const std::string_view entryVTBegin) const &;
+        StringOutputFormat format(const std::string_view entryVTBegin) const&;
     protected:
-        std::atomic<bool> enabled{};
+        std::atomic<bool> enabled_{};
     private:
-        std::optional<std::source_location> location;
+        std::optional<std::source_location> location_;
     };
 }
 
@@ -49,33 +49,33 @@ namespace Clg
         PaddingProperty{ other },
         VTSequence{ other }
     {
-        enabled.store(other.enabled.load(std::memory_order_relaxed), std::memory_order_relaxed);
+        enabled_.store(other.enabled_.load(std::memory_order_relaxed), std::memory_order_relaxed);
     }
 
     void LocationField::enable() & noexcept {
-        enabled.store(true, std::memory_order_relaxed);
+        enabled_.store(true, std::memory_order_relaxed);
     }
 
     void LocationField::disable() & noexcept {
-        enabled.store(false, std::memory_order_relaxed);
+        enabled_.store(false, std::memory_order_relaxed);
     }
 
     template <typename... Ts>
         requires LocationFieldPrepareSupport<Ts...>
-    void LocationField::prepare(Ts&&... args) & {
-        const auto unpacker = [&]<typename T>(T&& arg) {
+    void LocationField::prepare(Ts&&... args)& {
+        const auto unpacker = [&]<typename T>(T && arg) {
             if constexpr (std::same_as<std::remove_cvref_t<T>, LocationPrepare>) {
-                location.emplace(arg.location);
+                location_.emplace(arg.location);
             }
         };
 
-        ((unpacker.operator()<Ts>(std::forward<Ts>(args))), ...);
+        ((unpacker.operator() < Ts > (std::forward<Ts>(args))), ...);
     }
 
-    StringOutputFormat LocationField::format(const std::string_view entryVTBegin) const & {
+    StringOutputFormat LocationField::format(const std::string_view entryVTBegin) const& {
         std::string text;
 
-        const auto paddingSnapshot = paddingStrings.load(std::memory_order_relaxed);
+        const auto paddingSnapshot = paddingStrings_.load(std::memory_order_relaxed);
         if (paddingSnapshot) {
             text.append(paddingSnapshot->breakBefore);
             text.append(paddingSnapshot->spaceBefore);
@@ -88,20 +88,20 @@ namespace Clg
         const std::string file{ std::filesystem::path(location.value().file_name()).
             filename().string() };
 #else
-        const std::string file{ location.value().file_name() };
+        const std::string file{ location_.value().file_name() };
 #endif
 
         text.append(file);
         text.push_back('`');
 
         text.append("\n- Line: ");
-        text.append(std::to_string(location.value().line()));
+        text.append(std::to_string(location_.value().line()));
 
         text.append("\n- Column: ");
-        text.append(std::to_string(location.value().column()));
+        text.append(std::to_string(location_.value().column()));
 
         text.append("\n- Function: `");
-        text.append(location.value().function_name());
+        text.append(location_.value().function_name());
         text.push_back('`');
 
         if (paddingSnapshot) {
@@ -111,8 +111,8 @@ namespace Clg
 
         StringOutputFormat formatted;
 
-        if (VTSequence::enabled.load(std::memory_order_relaxed)) {
-            const auto userVTBegin = vtBegin.load(std::memory_order_relaxed);
+        if (VTSequence::enabled_.load(std::memory_order_relaxed)) {
+            const auto userVTBegin = vtBegin_.load(std::memory_order_relaxed);
             if (userVTBegin) {
                 formatted.vtBegin.emplace(std::move(*userVTBegin));
             }

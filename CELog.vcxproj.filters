@@ -183,6 +183,12 @@
     <ClCompile Include="source\modules\outputs\Clg.FileStringOutput.ixx">
       <Filter>source\modules\outputs</Filter>
     </ClCompile>
+    <ClCompile Include="source\modules\tests\MiniLogger\Clg.Test.MiniLogger.ixx">
+      <Filter>source\modules\tests\MiniLogger</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\tests\MiniLogger\Main.cpp">
+      <Filter>source\modules\tests\MiniLogger</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="source\readme\About.md">

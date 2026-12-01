@@ -17,7 +17,7 @@ export namespace Clg
         using File::PathType;
     public:
         virtual ~FileStringOutput() override;
-   
+
         FileStringOutput(
             StringLike auto&& path,
             const PathType pathType,
@@ -34,17 +34,17 @@ export namespace Clg
     public:
         static std::shared_ptr<FileStringOutput> create(
             StringLike auto&& path,
-            const PathType pathType, const std::size_t flushSize = 0, 
-            const std::ios_base::openmode openMode = 
+            const PathType pathType, const std::size_t flushSize = 0,
+            const std::ios_base::openmode openMode =
             std::ios::out | std::ios::trunc | std::ios::binary);
 
         static std::shared_ptr<FileStringOutput> create(const std::string_view id);
         virtual void output(const std::vector<StringOutputFormat>& formatted) & override;
     private:
-        void writeToFile() &;
+        void writeToFile()&;
     private:
-        std::string buffer;
-        std::mutex outputMutex;
+        std::string buffer_;
+        std::mutex outputMutex_;
     };
 }
 
@@ -63,7 +63,7 @@ namespace Clg
         File{ id }
     {}
 
-    FileStringOutput::~FileStringOutput()	{
+    FileStringOutput::~FileStringOutput() {
         writeToFile();
     }
 
@@ -73,7 +73,7 @@ namespace Clg
         const std::size_t flushSize,
         const std::ios_base::openmode openMode)
     {
-        return std::make_shared<FileStringOutput>(std::forward<decltype(path)>(path), 
+        return std::make_shared<FileStringOutput>(std::forward<decltype(path)>(path),
             pathType, flushSize, openMode);
     }
 
@@ -81,22 +81,22 @@ namespace Clg
         return std::make_shared<FileStringOutput>(id);
     }
 
-    void FileStringOutput::output(const std::vector<StringOutputFormat>& formatted)	& {
-        const std::lock_guard lock{ outputMutex };
+    void FileStringOutput::output(const std::vector<StringOutputFormat>& formatted)& {
+        const std::lock_guard lock{ outputMutex_ };
 
         for (const auto& item : formatted) {
             if (item.output && !item.output.value().empty()) {
-                buffer.append(item.output.value());
+                buffer_.append(item.output.value());
             }
         }
 
-        if (flushSize && buffer.size() >= flushSize) {
+        if (flushSize_ && buffer_.size() >= flushSize_) {
             writeToFile();
         }
     }
 
-    void FileStringOutput::writeToFile() & {
-        file.write(buffer.data(), buffer.size());
-        buffer.clear();
+    void FileStringOutput::writeToFile()& {
+        file_.write(buffer_.data(), buffer_.size());
+        buffer_.clear();
     }
 }

@@ -57,28 +57,28 @@ export namespace Clg
         auto prepare(
             this auto& self,
             const std::size_t count,
-            StringLike auto&& message, 
+            StringLike auto&& message,
             const std::source_location& location);
 
         bool deliver(this auto& self, std::unique_ptr<SequenceEntry<Mixins...>>&& entry);
         static std::string buildSequence(const std::size_t count, const std::string_view view);
         virtual void expose() & override;
-        auto format() &;
+        auto format()&;
     private:
-        static constexpr VTStyle style{
+        static constexpr VTStyle style_{
             .fgColor{
-                .red { 200 },
+                .red{ 200 },
                 .green{ 200 },
                 .blue{ 200 }
             },
             .bgColor{
-                .red { 12 },
+                .red{ 12 },
                 .green{ 12 },
                 .blue{ 12 }
             }
         };
-        static constexpr std::string_view type{ "Sequence" };
-        std::string vtBegin;
+        static constexpr std::string_view type_{ "Sequence" };
+        std::string vtBegin_;
     };
 }
 
@@ -86,7 +86,7 @@ namespace Clg
 {
     template <SequenceEntryMixins... Mixins>
     SequenceEntry<Mixins...>::SequenceEntry() {
-        vtBegin = VTSequence::formVTBegin(style);
+        vtBegin_ = VTSequence::formVTBegin(style_);
     }
 
     template <SequenceEntryMixins... Mixins>
@@ -125,7 +125,7 @@ namespace Clg
     template <SequenceEntryMixins... Mixins>
     auto SequenceEntry<Mixins...>::prepare(
         this auto& self,
-        const std::size_t count, 
+        const std::size_t count,
         StringLike auto&& message,
         const std::source_location& location)
     {
@@ -141,9 +141,9 @@ namespace Clg
         auto entry = std::make_unique<SequenceEntry<Mixins...>>(self);
 
         const auto unpacker = [&]<typename T>() {
-            if (entry->T::enabled.load(std::memory_order_relaxed)) {
+            if (entry->T::enabled_.load(std::memory_order_relaxed)) {
                 entry->T::prepare(
-                    TypePrepare{ type },
+                    TypePrepare{ type_ },
                     LoggerNamePrepare{ self.loggerName },
                     MessagePrepare{ repeated },
                     LocationPrepare{ location }
@@ -151,7 +151,7 @@ namespace Clg
             }
         };
 
-        ((unpacker.operator()<Mixins>()), ...);
+        ((unpacker.operator() < Mixins > ()), ...);
 
         return entry;
     }
@@ -159,9 +159,9 @@ namespace Clg
     template <SequenceEntryMixins... Mixins>
     bool SequenceEntry<Mixins...>::deliver(
         this auto& self,
-        std::unique_ptr<SequenceEntry<Mixins...>>&& entry) 
+        std::unique_ptr<SequenceEntry<Mixins...>>&& entry)
     {
-        if (entry->Entry::outputScheme.load(std::memory_order_relaxed) == Scheme::Queue) {
+        if (entry->Entry::outputScheme_.load(std::memory_order_relaxed) == Scheme::Queue) {
             return self.enqueue(std::move(entry));
         }
         entry->expose();
@@ -169,8 +169,8 @@ namespace Clg
     }
 
     template <SequenceEntryMixins... Mixins>
-    std::string SequenceEntry<Mixins...>::buildSequence(const std::size_t count, 
-        const std::string_view view) 
+    std::string SequenceEntry<Mixins...>::buildSequence(const std::size_t count,
+        const std::string_view view)
     {
         std::string result;
 
@@ -180,39 +180,39 @@ namespace Clg
                 ptr = std::copy(view.begin(), view.end(), ptr);
             }
             return size;
-        });
+            });
 
         return result;
     }
 
     template <SequenceEntryMixins... Mixins>
-    void SequenceEntry<Mixins...>::expose() & {
+    void SequenceEntry<Mixins...>::expose()& {
         this->OutputManager::output(format());
     }
 
     template <SequenceEntryMixins... Mixins>
-    auto SequenceEntry<Mixins...>::format() & {
-         std::vector<StringOutputFormat> formatted;
+    auto SequenceEntry<Mixins...>::format()& {
+        std::vector<StringOutputFormat> formatted;
 
-         const auto unpacker = [&]<typename T>() {
-             if (this->T::enabled.load(std::memory_order_relaxed)) {
+        const auto unpacker = [&]<typename T>() {
+            if (this->T::enabled_.load(std::memory_order_relaxed)) {
 
-                 static_assert(
-                     std::same_as<
-                     std::remove_cvref_t<decltype(this->T::format(std::declval<std::string_view>()))>,
-                     StringOutputFormat>,
-                     "`format` return type mismatch."
-                 );
+                static_assert(
+                    std::same_as<
+                    std::remove_cvref_t<decltype(this->T::format(std::declval<std::string_view>()))>,
+                    StringOutputFormat>,
+                    "`format` return type mismatch."
+                    );
 
-                 auto item = this->T::format(vtBegin);
-                 item.type.emplace(type);
-                 item.style.emplace(style);
+                auto item = this->T::format(vtBegin_);
+                item.type.emplace(type_);
+                item.style.emplace(style_);
 
-                 formatted.push_back(std::move(item));
-             }
-         };
+                formatted.push_back(std::move(item));
+            }
+        };
 
-         ((unpacker.operator()<Mixins>()), ...);
+        ((unpacker.operator() < Mixins > ()), ...);
 
         return formatted;
     }
