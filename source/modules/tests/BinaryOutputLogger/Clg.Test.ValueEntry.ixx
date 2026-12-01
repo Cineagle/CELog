@@ -1,0 +1,69 @@
+﻿export module Clg.Test.ValueEntry;
+export import Clg.Entry;
+export import Clg.OutputManager;
+export import Clg.Exception;
+export import std;
+
+
+export namespace Clg::Test
+{
+    class ValueEntry :
+        public Entry,
+        public OutputManager<std::vector<std::byte>>
+    {
+    public:
+        ValueEntry() = default;
+
+        ValueEntry(const ValueEntry&) = default;
+        virtual ~ValueEntry() override = default;
+    private:
+        ValueEntry& operator=(const ValueEntry&) = delete;
+        ValueEntry(ValueEntry&&) noexcept = delete;
+        ValueEntry& operator=(ValueEntry&&) noexcept = delete;
+    public:
+        template <typename T>
+        bool value(this auto& self, const void* address);
+    private:
+        template <typename T>
+        auto prepare(this auto& self, const void* address);
+        bool deliver(this auto& self, std::unique_ptr<ValueEntry>&& entry);
+        virtual void expose() & override;
+    private:
+        std::vector<std::byte> bytes;
+    };
+}
+
+namespace Clg::Test
+{
+    template <typename T>
+    bool ValueEntry::value(this auto& self, const void* address) {
+        return self.ValueEntry::deliver(
+            self.ValueEntry::prepare<T>(address)
+        );
+    }
+
+    template <typename T>
+    auto ValueEntry::prepare(this auto& self, const void* address) {
+        if (!address) {
+            throw Exception{ "`address` is nullptr." };
+        }
+
+        auto entry = std::make_unique<ValueEntry>(self);
+        entry->bytes.resize(sizeof(T));
+        std::memcpy(entry->bytes.data(), address, sizeof(T));
+
+        return entry;
+    }
+
+    bool ValueEntry::deliver(this auto& self, std::unique_ptr<ValueEntry>&& entry) {
+        if (entry->Entry::outputScheme.load(std::memory_order_relaxed) == Scheme::Queue) {
+            return self.enqueue(std::move(entry));
+        }
+        entry->expose();
+        return true;
+    }
+
+    void ValueEntry::expose() & {
+        this->OutputManager::output(bytes);
+    }
+}

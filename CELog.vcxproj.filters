@@ -1,0 +1,195 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="source">
+      <UniqueIdentifier>{7519caa3-10ec-4a5b-bd16-59e71e14e753}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules">
+      <UniqueIdentifier>{a85abf76-72ed-43a7-85d9-2cf10d4a8c40}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\common">
+      <UniqueIdentifier>{d9752b2f-a6bd-4084-b436-e49dc3215caf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\entries">
+      <UniqueIdentifier>{a873eb24-6a83-4a9e-bef9-5e62b3e0faca}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\fields">
+      <UniqueIdentifier>{f0f312d3-6abb-4663-a2e3-f51778db1ed2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\misc">
+      <UniqueIdentifier>{03ce2f63-2d6f-4adc-af3a-f7d00b8b23ea}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\outputs">
+      <UniqueIdentifier>{f60df173-04fa-491d-9e7e-0b49d68c6660}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\prepares">
+      <UniqueIdentifier>{b74f5e94-ee99-4505-903c-bb8f466e6249}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\tests">
+      <UniqueIdentifier>{6458d10c-76b8-4c05-81fa-e4e7999f3e43}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\tests\BinaryOutputLogger">
+      <UniqueIdentifier>{4ff79b23-0701-47e9-a709-c79b5fdf3418}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\tests\ColoredLogger">
+      <UniqueIdentifier>{c8aa6027-1e19-4172-8115-c39711e0b1a8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\tests\CommandLineLogger">
+      <UniqueIdentifier>{07ed4113-fe8c-40f9-9353-eb0cfe31f830}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\tests\CustomEntryLogger">
+      <UniqueIdentifier>{fcf7deb3-3912-4ceb-a522-33b0cb01981d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\tests\CustomFieldLogger">
+      <UniqueIdentifier>{a76284d8-8db2-42e4-9280-c9b51e5e0c01}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\tests\CustomStringOutputLogger">
+      <UniqueIdentifier>{d36d93a9-d9d4-49cd-baaf-c6b60e147576}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\tests\DirectLogger">
+      <UniqueIdentifier>{5ab246e9-5a99-4c0e-b722-658f7193ef0f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\tests\ExceptionLogger">
+      <UniqueIdentifier>{f4438b55-2db9-460a-a7f0-b3c6bcdc10cc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\tests\MaxiLogger">
+      <UniqueIdentifier>{63b41dbb-bb75-4862-8790-e2c377c2e141}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\tests\MiniLogger">
+      <UniqueIdentifier>{785ce328-e9be-40f7-bc7f-02bb025881b1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\tests\SeparateFilesLogger">
+      <UniqueIdentifier>{b06c7f22-baf8-4c6c-b1dc-5c2b8907cd43}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\tests\SeveralLoggers">
+      <UniqueIdentifier>{344c9256-af51-40f8-ab16-48ddece1f3f4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\modules\tests\UnboundQueueLoggger">
+      <UniqueIdentifier>{a34c5bae-0586-4497-af0d-f9a0bba2b3dd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\readme">
+      <UniqueIdentifier>{0c275dcd-5a5a-42cf-aef8-87e391beafa2}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="source\modules\common\Clg.BasicCharBufferWriter.ixx">
+      <Filter>source\modules\common</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\common\Clg.Concepts.ixx">
+      <Filter>source\modules\common</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\common\Clg.Exception.ixx">
+      <Filter>source\modules\common</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\common\Clg.ExceptionQueuek.ixx">
+      <Filter>source\modules\common</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\entries\Clg.BytesEntry.ixx">
+      <Filter>source\modules\entries</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\entries\Clg.ErrorEntry.ixx">
+      <Filter>source\modules\entries</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\entries\Clg.InfoEntry.ixx">
+      <Filter>source\modules\entries</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\entries\Clg.LinesEntry.ixx">
+      <Filter>source\modules\entries</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\entries\Clg.SequenceEntry.ixx">
+      <Filter>source\modules\entries</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\entries\Clg.SuccessEntry.ixx">
+      <Filter>source\modules\entries</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\entries\Clg.TraceEntry.ixx">
+      <Filter>source\modules\entries</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\entries\Clg.WarningEntry.ixx">
+      <Filter>source\modules\entries</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\fields\Clg.ErrorCodeField.ixx">
+      <Filter>source\modules\fields</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\fields\Clg.LocationField.ixx">
+      <Filter>source\modules\fields</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\fields\Clg.LoggerNameField.ixx">
+      <Filter>source\modules\fields</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\fields\Clg.MessageField.ixx">
+      <Filter>source\modules\fields</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\fields\Clg.ThreadIDField.ixx">
+      <Filter>source\modules\fields</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\fields\Clg.TimePointField.ixx">
+      <Filter>source\modules\fields</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\fields\Clg.TypeField.ixx">
+      <Filter>source\modules\fields</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\misc\Clg.Entry.ixx">
+      <Filter>source\modules\misc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\misc\Clg.Format.ixx">
+      <Filter>source\modules\misc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\misc\Clg.Logger.ixx">
+      <Filter>source\modules\misc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\misc\Clg.Output.ixx">
+      <Filter>source\modules\misc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\misc\Clg.OutputManager.ixx">
+      <Filter>source\modules\misc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\misc\Clg.Padding.ixx">
+      <Filter>source\modules\misc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\misc\Clg.Queue.ixx">
+      <Filter>source\modules\misc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\misc\Clg.StringOutputFormat.ixx">
+      <Filter>source\modules\misc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\misc\Clg.VTSequence.ixx">
+      <Filter>source\modules\misc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\misc\Clg.VTStyle.ixx">
+      <Filter>source\modules\misc</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\prepares\Clg.LocationPrepare.ixx">
+      <Filter>source\modules\prepares</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\prepares\Clg.LoggerNamePrepare.ixx">
+      <Filter>source\modules\prepares</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\prepares\Clg.MessagePrepare.ixx">
+      <Filter>source\modules\prepares</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\prepares\Clg.TypePrepare.ixx">
+      <Filter>source\modules\prepares</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\outputs\Clg.ConsoleStringOutput.ixx">
+      <Filter>source\modules\outputs</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\outputs\Clg.DebugStringOutput.ixx">
+      <Filter>source\modules\outputs</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\outputs\Clg.File.ixx">
+      <Filter>source\modules\outputs</Filter>
+    </ClCompile>
+    <ClCompile Include="source\modules\outputs\Clg.FileStringOutput.ixx">
+      <Filter>source\modules\outputs</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="source\readme\About.md">
+      <Filter>source\readme</Filter>
+    </None>
+    <None Include="source\readme\TODO.md">
+      <Filter>source\readme</Filter>
+    </None>
+  </ItemGroup>
+</Project>

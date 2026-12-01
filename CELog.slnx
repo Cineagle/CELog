@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="CELog.vcxproj" Id="67d956a5-6b63-4439-925f-f59221aa3f90" />
+</Solution>
