@@ -43,7 +43,11 @@ namespace Clg
         const std::lock_guard lock{ createdMutex_ };
 
         if (created_) {
-            throw Exception{ "`DebugStringOutput` class accept only one instance." };
+            Exception{
+                "`DebugStringOutput` class accept only one instance.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
         auto ptr = std::make_shared<DebugStringOutput>();

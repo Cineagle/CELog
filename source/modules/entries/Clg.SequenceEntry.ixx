@@ -37,18 +37,18 @@ export namespace Clg
         SequenceEntry(SequenceEntry&&) noexcept = delete;
         SequenceEntry& operator=(SequenceEntry&&) noexcept = delete;
     public:
-        bool sequence(
+        Status sequence(
             this auto& self,
             const std::size_t count,
             StringLike auto&& message,
             const std::source_location location = std::source_location::current());
 
-        bool sequence(
+        Status sequence(
             this auto& self,
             const std::size_t count, Format format,
             const std::source_location location = std::source_location::current());
 
-        bool sequence(
+        Status sequence(
             this auto& self,
             const std::size_t count,
             const char symbol,
@@ -60,7 +60,7 @@ export namespace Clg
             StringLike auto&& message,
             const std::source_location& location);
 
-        bool deliver(this auto& self, std::unique_ptr<SequenceEntry<Mixins...>>&& entry);
+        Status deliver(this auto& self, std::unique_ptr<SequenceEntry<Mixins...>>&& entry);
         static std::string buildSequence(const std::size_t count, const std::string_view view);
         virtual void expose() & override;
         auto format()&;
@@ -90,20 +90,28 @@ namespace Clg
     }
 
     template <SequenceEntryMixins... Mixins>
-    bool SequenceEntry<Mixins...>::sequence(
+    Status SequenceEntry<Mixins...>::sequence(
         this auto& self,
         const std::size_t count,
         StringLike auto&& message,
         const std::source_location location)
     {
-        return self.SequenceEntry<Mixins...>::deliver(
-            self.SequenceEntry<Mixins...>::prepare(
-                count, std::forward<decltype(message)>(message), location)
-        );
+        if constexpr (std::is_pointer_v<std::remove_cvref_t<decltype(message)>>) {
+            if (!message) {
+                return Status::InvalidArg;
+            }
+        }
+
+        auto entry = self.SequenceEntry<Mixins...>::prepare(
+            count, 
+            std::forward<decltype(message)>(message), 
+            location);
+
+        return self.SequenceEntry<Mixins...>::deliver(std::move(entry));
     }
 
     template <SequenceEntryMixins... Mixins>
-    bool SequenceEntry<Mixins...>::sequence(
+    Status SequenceEntry<Mixins...>::sequence(
         this auto& self,
         const std::size_t count,
         Format format,
@@ -113,7 +121,7 @@ namespace Clg
     }
 
     template <SequenceEntryMixins... Mixins>
-    bool SequenceEntry<Mixins...>::sequence(
+    Status SequenceEntry<Mixins...>::sequence(
         this auto& self,
         const std::size_t count,
         const char symbol,
@@ -129,12 +137,6 @@ namespace Clg
         StringLike auto&& message,
         const std::source_location& location)
     {
-        if constexpr (std::is_pointer_v<std::remove_cvref_t<decltype(message)>>) {
-            if (!message) {
-                throw Exception{ "`message` is nullptr." };
-            }
-        }
-
         const auto repeated = self.SequenceEntry<Mixins...>::buildSequence(
             count, std::string_view{ message });
 
@@ -151,21 +153,22 @@ namespace Clg
             }
         };
 
-        ((unpacker.operator() < Mixins > ()), ...);
+        ((unpacker.operator()<Mixins>()), ...);
 
         return entry;
     }
 
     template <SequenceEntryMixins... Mixins>
-    bool SequenceEntry<Mixins...>::deliver(
+    Status SequenceEntry<Mixins...>::deliver(
         this auto& self,
         std::unique_ptr<SequenceEntry<Mixins...>>&& entry)
     {
         if (entry->Entry::outputScheme_.load(std::memory_order_relaxed) == Scheme::Queue) {
             return self.enqueue(std::move(entry));
         }
+
         entry->expose();
-        return true;
+        return Status::Success;
     }
 
     template <SequenceEntryMixins... Mixins>
@@ -212,7 +215,7 @@ namespace Clg
             }
         };
 
-        ((unpacker.operator() < Mixins > ()), ...);
+        ((unpacker.operator()<Mixins>()), ...);
 
         return formatted;
     }

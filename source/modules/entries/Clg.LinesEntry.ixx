@@ -35,13 +35,13 @@ export namespace Clg
         LinesEntry(LinesEntry&&) noexcept = delete;
         LinesEntry& operator=(LinesEntry&&) noexcept = delete;
     public:
-        bool lines(
+        Status lines(
             this auto& self,
             const std::size_t count,
             const std::source_location location = std::source_location::current());
     private:
         auto prepare(this auto& self, const std::size_t count, const std::source_location& location);
-        bool deliver(this auto& self, std::unique_ptr<LinesEntry<Mixins...>>&& entry);
+        Status deliver(this auto& self, std::unique_ptr<LinesEntry<Mixins...>>&& entry);
         virtual void expose() & override;
         auto format()&;
     private:
@@ -70,7 +70,7 @@ namespace Clg
     }
 
     template <LinesEntryMixins... Mixins>
-    bool LinesEntry<Mixins...>::lines(
+    Status LinesEntry<Mixins...>::lines(
         this auto& self,
         const std::size_t count,
         const std::source_location location)
@@ -102,18 +102,19 @@ namespace Clg
             }
         };
 
-        ((unpacker.operator() < Mixins > ()), ...);
+        ((unpacker.operator()<Mixins>()), ...);
 
         return entry;
     }
 
     template <LinesEntryMixins... Mixins>
-    bool LinesEntry<Mixins...>::deliver(this auto& self, std::unique_ptr<LinesEntry<Mixins...>>&& entry) {
+    Status LinesEntry<Mixins...>::deliver(this auto& self, std::unique_ptr<LinesEntry<Mixins...>>&& entry) {
         if (entry->Entry::outputScheme_.load(std::memory_order_relaxed) == Scheme::Queue) {
             return self.enqueue(std::move(entry));
         }
+
         entry->expose();
-        return true;
+        return Status::Success;
     }
 
     template <LinesEntryMixins... Mixins>
@@ -143,7 +144,7 @@ namespace Clg
             }
         };
 
-        ((unpacker.operator() < Mixins > ()), ...);
+        ((unpacker.operator()<Mixins>()), ...);
 
         return formatted;
     }

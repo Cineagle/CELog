@@ -35,7 +35,7 @@ export namespace Clg
         std::size_t occupancy() const& noexcept;
         std::thread::id threadID() const& noexcept;
 
-        bool enqueue(std::unique_ptr<Entry>&& entry)&;
+        Status enqueue(std::unique_ptr<Entry>&& entry)&;
         void dequeue(const std::stop_token token)&;
     private:
         bool blockEnqueue()&;
@@ -100,10 +100,18 @@ namespace Clg
         buffer_{ std::bit_ceil(capacity) }
     {
         if (!capacity) {
-            throw Exception{ "queue capacity must be > 0." };
+            Exception{ 
+                "queue capacity must be > 0.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
         if (!exceptionQueue) {
-            throw Exception{ "`exceptionQueue` is nullptr." };
+            Exception{
+                "`exceptionQueue` is nullptr.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
         consumer_ = std::jthread{ [this](const std::stop_token token) {
@@ -140,9 +148,9 @@ namespace Clg
         return consumerThreadID_;
     }
 
-    bool Queue::enqueue(std::unique_ptr<Entry>&& entry)& {
+    Status Queue::enqueue(std::unique_ptr<Entry>&& entry)& {
         if (hasException_.load(std::memory_order_acquire)) {
-            return false;
+            return Status::Error;
         }
 
         if (scheme_ == Scheme::Unbound) {
@@ -163,8 +171,7 @@ namespace Clg
                         while (current > prev &&
                             !peakOccupancy_.compare_exchange_weak(prev, current,
                                 std::memory_order_acq_rel, std::memory_order_acquire))
-                        {
-                        }
+                        {}
                     }
 
                     break;
@@ -190,7 +197,7 @@ namespace Clg
             inEnqueue_.fetch_sub(1, std::memory_order_acq_rel);
         }
 
-        return true;
+        return Status::Success;
     }
 
     void Queue::dequeue(const std::stop_token token)& {
@@ -235,8 +242,7 @@ namespace Clg
                 exceptionQueue_->push(std::current_exception(), consumerThreadID_);
             }
             catch (...)
-            {
-            }
+            {}
 
             hasException_.store(true, std::memory_order_release);
             enqueueWake_.store(true, std::memory_order_release);

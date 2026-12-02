@@ -80,11 +80,21 @@ namespace Clg
         desc_{ std::forward<decltype(desc)>(desc) }
     {
         if (desc_.fontFaceName.empty()) {
-            throw Exception{ "`desc.fontFaceName` length is empty." };
+            Exception{
+                "`desc.fontFaceName` length is empty.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
+
         if (desc_.fontFaceName.length() > LF_FACESIZE) {
-            throw Exception{ "`desc.fontFaceName` length > LF_FACESIZE." };
+            Exception{
+                "`desc.fontFaceName` length > LF_FACESIZE.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
+
         initConsole();
     }
 
@@ -101,7 +111,11 @@ namespace Clg
         const std::lock_guard lock{ createdMutex_ };
 
         if (created_) {
-            throw Exception{ "`ConsoleStringOutput` class accept only one instance." };
+            Exception{
+                "`ConsoleStringOutput` class accept only one instance.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
         auto ptr = std::make_shared<ConsoleStringOutput>(std::forward<decltype(desc)>(desc));
@@ -123,14 +137,22 @@ namespace Clg
     void ConsoleStringOutput::allocateConsole()& {
         if (!GetConsoleWindow() && !AttachConsole(ATTACH_PARENT_PROCESS)) {
             if (!AllocConsole()) {
-                throw Exception{ "`AllocConsole` failed." };
+                Exception{
+                    "`AllocConsole` failed.",
+                    Exception::Throwing::Allow,
+                    Exception::FullDescription::Allow
+                };
             }
             consoleAllocated_ = true;
         }
 
         outHandle_ = GetStdHandle(STD_OUTPUT_HANDLE);
         if (!outHandle_ || outHandle_ == INVALID_HANDLE_VALUE) {
-            throw Exception{ "`GetStdHandle` for STD_OUTPUT_HANDLE failed." };
+            Exception{
+                "`GetStdHandle` for STD_OUTPUT_HANDLE failed.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
     }
 
@@ -138,7 +160,11 @@ namespace Clg
         CONSOLE_FONT_INFOEX info{};
         info.cbSize = sizeof(CONSOLE_FONT_INFOEX);
         if (!GetCurrentConsoleFontEx(outHandle_, FALSE, &info)) {
-            throw Exception{ "`GetCurrentConsoleFontEx` failed." };
+            Exception{
+                "`GetCurrentConsoleFontEx` failed.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
         fontInfoOrig_ = info;
@@ -150,18 +176,30 @@ namespace Clg
 
         const auto result = writer.assign(desc_.fontFaceName);
         if (result != Clg::WCharBufferWriter::Result::Success) {
-            throw Exception{ "`WCharBufferWriter` failed." };
+            Exception{
+                "`WCharBufferWriter` failed.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
         if (!SetCurrentConsoleFontEx(outHandle_, FALSE, &info)) {
-            throw Exception{ "`SetCurrentConsoleFontEx` failed." };
+            Exception{
+                "`SetCurrentConsoleFontEx` failed.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
     }
 
     void ConsoleStringOutput::initScreenBuffer()& {
         CONSOLE_SCREEN_BUFFER_INFO info{};
         if (!GetConsoleScreenBufferInfo(outHandle_, &info)) {
-            throw Exception{ "`GetConsoleScreenBufferInfo` failed." };
+            Exception{
+                "`GetConsoleScreenBufferInfo` failed.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
         bufferInfoOrig_ = info;
@@ -169,30 +207,51 @@ namespace Clg
         info.srWindow.Bottom = static_cast<short>(info.srWindow.Bottom / 1.4f);
 
         if (!SetConsoleWindowInfo(outHandle_, TRUE, &info.srWindow)) {
-            throw Exception{ "`SetConsoleWindowInfo` failed." };
+            Exception{
+                "`SetConsoleWindowInfo` failed.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
     }
 
     void ConsoleStringOutput::initTitle()& {
         wchar_t title[MAX_PATH];
         if (!GetConsoleTitleW(title, MAX_PATH)) {
-            throw Exception{ "`GetConsoleTitleW` failed." };
+            Exception{
+                "`GetConsoleTitleW` failed.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
         titleOrig_ = title;
 
         if (!SetConsoleTitleW(desc_.consoleTitle.c_str())) {
-            throw Exception{ "`SetConsoleTitleW` failed." };
+            Exception{
+                "`SetConsoleTitleW` failed.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
     }
 
     void ConsoleStringOutput::enableVTMode()& {
         if (desc_.vtEnabled) {
             if (!GetConsoleMode(outHandle_, &modeOrig_)) {
-                throw Exception{ "`GetConsoleMode` failed." };
+                Exception{
+                    "`GetConsoleMode` failed.",
+                    Exception::Throwing::Allow,
+                    Exception::FullDescription::Allow
+                };
             }
+
             if (!SetConsoleMode(outHandle_, modeOrig_ | ENABLE_VIRTUAL_TERMINAL_PROCESSING)) {
-                throw std::runtime_error("`SetConsoleMode` failed");
+                Exception{
+                    "`SetConsoleMode` failed",
+                    Exception::Throwing::Allow,
+                    Exception::FullDescription::Allow
+                };
             }
         }
     }
@@ -202,27 +261,60 @@ namespace Clg
             if (consoleAllocated_) {
                 const auto handle = GetConsoleWindow();
                 if (!handle) {
-                    throw Exception{ "`handle` is nullptr." };
+                    Exception{
+                        "`handle` is nullptr.",
+                        Exception::Throwing::Disallow,
+                        Exception::FullDescription::Allow
+                    };
                 }
+
                 if (!PostMessageW(handle, WM_CLOSE, 0, 0)) {
-                    throw Exception{ "`PostMessageW` failed." };
+                    Exception{
+                        "`PostMessageW` failed.",
+                        Exception::Throwing::Disallow,
+                        Exception::FullDescription::Allow
+                    };
                 }
+
                 if (!FreeConsole()) {
-                    throw Exception{ "`FreeConsole` failed." };
+                    Exception{
+                        "`FreeConsole` failed.",
+                        Exception::Throwing::Disallow,
+                        Exception::FullDescription::Allow
+                    };
                 }
             }
             else {
                 if (!SetCurrentConsoleFontEx(outHandle_, FALSE, &fontInfoOrig_)) {
-                    throw Exception{ "`SetCurrentConsoleFontEx` failed." };
+                    Exception{
+                        "`SetCurrentConsoleFontEx` failed.",
+                        Exception::Throwing::Disallow,
+                        Exception::FullDescription::Allow
+                    };
                 }
+
                 if (!SetConsoleWindowInfo(outHandle_, TRUE, &bufferInfoOrig_.srWindow)) {
-                    throw Exception{ "`SetConsoleWindowInfo` failed." };
+                    Exception{
+                        "`SetConsoleWindowInfo` failed.",
+                        Exception::Throwing::Disallow,
+                        Exception::FullDescription::Allow
+                    };
                 }
+
                 if (!SetConsoleTitleW(titleOrig_.c_str())) {
-                    throw Exception{ "`SetConsoleTitleW` failed." };
+                    Exception{
+                        "`SetConsoleTitleW` failed.",
+                        Exception::Throwing::Disallow,
+                        Exception::FullDescription::Allow
+                    };
                 }
+
                 if (!SetConsoleMode(outHandle_, modeOrig_)) {
-                    throw std::runtime_error("`SetConsoleMode` failed");
+                    Exception{
+                        "`SetConsoleMode` failed",
+                        Exception::Throwing::Disallow,
+                        Exception::FullDescription::Allow
+                    };
                 }
             }
         }
@@ -232,7 +324,7 @@ namespace Clg
         const std::lock_guard lock{ outputMutex_ };
 
         for (const auto& item : formatted) {
-            if (item.output && !item.output.value().empty()) {
+            if (item.output && !item.output->empty()) {
                 writeConsole(item);
             }
         }
@@ -240,24 +332,48 @@ namespace Clg
 
     void ConsoleStringOutput::writeConsole(const StringOutputFormat& formatted) const& {
         if (formatted.vtBegin) {
-            if (!WriteConsoleA(outHandle_, formatted.vtBegin.value().data(),
-                static_cast<unsigned int>(formatted.vtBegin.value().size()), nullptr, nullptr))
+            if (!WriteConsoleA(
+                outHandle_,
+                formatted.vtBegin->data(),
+                static_cast<unsigned int>(formatted.vtBegin->size()),
+                nullptr,
+                nullptr))
             {
-                throw Exception{ "`WriteConsoleA` for the `vtSequence.begin` failed." };
+                Exception{
+                    "`WriteConsoleA` for the `vtSequence.begin` failed.",
+                    Exception::Throwing::Disallow,
+                    Exception::FullDescription::Allow
+                };
             }
         }
 
-        if (!WriteConsoleA(outHandle_, formatted.output.value().data(),
-            static_cast<unsigned int>(formatted.output.value().size()), nullptr, nullptr))
+        if (!WriteConsoleA(
+            outHandle_,
+            formatted.output->data(),
+            static_cast<unsigned int>(formatted.output->size()),
+            nullptr,
+            nullptr))
         {
-            throw Exception{ "`WriteConsoleA` for the `output` failed." };
+            Exception{
+                "`WriteConsoleA` for the `output` failed.",
+                Exception::Throwing::Disallow,
+                Exception::FullDescription::Allow
+            };
         }
 
         if (formatted.vtBegin) {
-            if (!WriteConsoleA(outHandle_, vtEnd_.data(),
-                static_cast<unsigned int>(vtEnd_.size()), nullptr, nullptr))
+            if (!WriteConsoleA(
+                outHandle_,
+                vtEnd_.data(),
+                static_cast<unsigned int>(vtEnd_.size()),
+                nullptr,
+                nullptr))
             {
-                throw Exception{ "`WriteConsoleA` for the `vtSequence.end` failed." };
+                Exception{
+                    "`WriteConsoleA` for the `vtSequence.end` failed.",
+                    Exception::Throwing::Disallow,
+                    Exception::FullDescription::Allow
+                };
             }
         }
     }

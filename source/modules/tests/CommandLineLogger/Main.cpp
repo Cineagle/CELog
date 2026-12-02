@@ -33,13 +33,14 @@ void checkExceptionQueue(std::shared_ptr<Clg::ExceptionQueue> exQueue) {
                 file << ex.what();
             }
             catch (...) {
-                Clg::Exception ex{ "Caught unknown/non-standard C++ exception." };
+                Clg::Exception ex{ "Caught unknown/non-standard C++ exception.",
+                    Clg::Exception::Throwing::Disallow };
 
                 std::string text;
                 std::format_to(std::back_inserter(text), "[Thread id: {}] ", pair.value().second);
                 file << text;
 
-                file << ex.what();
+                file << ex.fullDescription();
             }
         }
     }
@@ -82,9 +83,11 @@ int WINAPI wWinMain(
         file << ex.what();
     }
     catch (...) {
-        Clg::Exception ex{ "Caught unknown/non-standard C++ exception." };
+        Clg::Exception ex{ "Caught unknown/non-standard C++ exception.",
+            Clg::Exception::Throwing::Disallow };
+
         std::ofstream file{ "Clg exception.md" };
-        file << ex.what();
+        file << ex.fullDescription();
     }
     return 0;
 }

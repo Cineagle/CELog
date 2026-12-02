@@ -2,7 +2,6 @@
 export import Clg.VTSequence;
 export import Clg.StringOutputFormat;
 export import Clg.Padding;
-export import Clg.Exception;
 export import std;
 
 

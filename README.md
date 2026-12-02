@@ -64,20 +64,17 @@
 
 # Exception
 - The Logger library uses the `Exception` class when throwing exceptions.
-- **Cases where `Exception` can be thrown (caused by user code):**
+- **Cases where `Exception` will be thrown:**
+  - in a construcor of the `Queue` if the initialization failed.
+  - in a construcor of the `ConsoleStringOutput` if the initialization failed.
+  - in a construcor of the `File` if the initialization failed.
 
-  - Calling an `XEntry` class function that takes an `(auto&& message)` argument  
-    with a `nullptr const char*` value.
-
-  - Calling the `BytesEntry` class function that takes a `(const void* address)` argument  
-    with a `nullptr` address.
-
-  - An exception will be thrown if you try to create more than one instance of  
+  - if you try to create more than one instance of  
     `ConsoleStringOutput`. Only a single instance can exist at a time.  
     You may destroy the current instance and create another later,  
     but only one can be active simultaneously.
 
-  - An exception will be thrown if you try to create more than one instance of  
+  - if you try to create more than one instance of  
     `DebugStringOutput`. Only a single instance can exist at a time.  
     You may destroy the current instance and create another later,  
     but only one can be active simultaneously.

@@ -43,44 +43,47 @@ export namespace Clg
         BytesEntry(BytesEntry&&) noexcept = delete;
         BytesEntry& operator=(BytesEntry&&) noexcept = delete;
     public:
-        bool bytes(
+        Status bytes(
             this auto& self,
             StringLike auto&& message,
             const void* address,
             const std::size_t count,
             const std::source_location location = std::source_location::current());
 
-        bool bytes(
+        Status bytes(
             this auto& self,
             Format format, const void* address,
             const std::size_t count,
             const std::source_location location = std::source_location::current());
 
-        bool bytes(
+        Status bytes(
             this auto& self,
             const void* address,
             const std::size_t count,
             const std::source_location location = std::source_location::current());
     private:
-        auto prepare(
+        std::expected<std::unique_ptr<BytesEntry<Mixins...>>, Status> prepare(
             this auto& self,
             StringLike auto&& message,
             const void* address,
             const std::size_t count,
             const std::source_location& location);
 
-        bool deliver(this auto& self, std::unique_ptr<BytesEntry<Mixins...>>&& entry);
+        Status deliver(this auto& self, std::unique_ptr<BytesEntry<Mixins...>>&& entry);
 
-        static std::string formBytes(const void* address, const std::size_t count);
-        static Protections makeMemoryReadable(const void* address, const std::size_t count);
+        static std::expected<std::string, Status> formBytes(const void* address, const std::size_t count);
+        static std::expected<Protections, Status> makeMemoryReadable(
+            const void* address,
+            const std::size_t count);
+
         static Bytes readMemory(const void* address, const std::size_t count);
 
-        static void restoreMemoryProtections(
+        static Status restoreMemoryProtections(
             const Protections& protections,
             const void* address,
             const std::size_t count);
 
-        static  std::string convertToHexString(const Bytes& bytes, const std::size_t count);
+        static std::string convertToHexString(const Bytes& bytes, const std::size_t count);
 
         virtual void expose() & override;
         auto format()&;
@@ -110,21 +113,38 @@ namespace Clg
     }
 
     template <BytesEntryMixins... Mixins>
-    bool BytesEntry<Mixins...>::bytes(
+    Status BytesEntry<Mixins...>::bytes(
         this auto& self,
         StringLike auto&& message,
         const void* address,
         const std::size_t count,
         const std::source_location location)
     {
-        return self.BytesEntry<Mixins...>::deliver(
-            self.BytesEntry<Mixins...>::prepare(
-                std::forward<decltype(message)>(message), address, count, location)
-        );
+        if constexpr (std::is_pointer_v<std::remove_cvref_t<decltype(message)>>) {
+            if (!message) {
+                return Status::InvalidArg;
+            }
+        }
+
+        if (!address || !count) {
+            return Status::InvalidArg;
+        }
+
+        auto entry = self.BytesEntry<Mixins...>::prepare(
+            std::forward<decltype(message)>(message),
+            address,
+            count,
+            location);
+
+        if (!entry) {
+            return entry.error();
+        }
+
+        return self.BytesEntry<Mixins...>::deliver(std::move(*entry));
     }
 
     template <BytesEntryMixins... Mixins>
-    bool BytesEntry<Mixins...>::bytes(
+    Status BytesEntry<Mixins...>::bytes(
         this auto& self,
         Format format,
         const void* address,
@@ -135,7 +155,7 @@ namespace Clg
     }
 
     template <BytesEntryMixins... Mixins>
-    bool BytesEntry<Mixins...>::bytes(
+    Status BytesEntry<Mixins...>::bytes(
         this auto& self,
         const void* address,
         const std::size_t count,
@@ -145,27 +165,20 @@ namespace Clg
     }
 
     template <BytesEntryMixins... Mixins>
-    auto BytesEntry<Mixins...>::prepare(
+    std::expected<std::unique_ptr<BytesEntry<Mixins...>>, Status> BytesEntry<Mixins...>::prepare(
         this auto& self,
         StringLike auto&& message,
         const void* address,
         const std::size_t count,
         const std::source_location& location)
     {
-        if constexpr (std::is_pointer_v<std::remove_cvref_t<decltype(message)>>) {
-            if (!message) {
-                throw Exception{ "`message` is nullptr." };
-            }
-        }
-        if (!address) {
-            throw Exception{ "`address` is nullptr." };
-        }
-        if (!count) {
-            throw Exception{ "`count` is 0." };
+        auto bytes = self.BytesEntry<Mixins...>::formBytes(address, count);
+        if (!bytes) {
+            return std::unexpected{ bytes.error() };
         }
 
         std::string formed{ std::forward<decltype(message)>(message) };
-        formed.append(self.BytesEntry<Mixins...>::formBytes(address, count));
+        formed.append(*bytes);
 
         auto entry = std::make_unique<BytesEntry<Mixins...>>(self);
 
@@ -180,33 +193,47 @@ namespace Clg
             }
         };
 
-        ((unpacker.operator() < Mixins > ()), ...);
+        ((unpacker.operator()<Mixins>()), ...);
 
         return entry;
     }
 
     template <BytesEntryMixins... Mixins>
-    bool BytesEntry<Mixins...>::deliver(
+    Status BytesEntry<Mixins...>::deliver(
         this auto& self,
         std::unique_ptr<BytesEntry<Mixins...>>&& entry)
     {
         if (entry->Entry::outputScheme_.load(std::memory_order_relaxed) == Scheme::Queue) {
             return self.enqueue(std::move(entry));
         }
+
         entry->expose();
-        return true;
+        return Status::Success;
     }
 
     template <BytesEntryMixins... Mixins>
-    std::string BytesEntry<Mixins...>::formBytes(const void* address, const std::size_t count) {
+    std::expected<std::string, Status> BytesEntry<Mixins...>::formBytes(
+        const void* address,
+        const std::size_t count)
+    {
         const auto protections = makeMemoryReadable(address, count);
+        if (!protections) {
+            return std::unexpected{ protections.error() };
+        }
+
         const auto bytes = readMemory(address, count);
-        restoreMemoryProtections(protections, address, count);
+       
+        const auto status = restoreMemoryProtections(*protections, address, count);
+        if (status != Status::Success) {
+            return std::unexpected{ status };
+        }
+
         return convertToHexString(bytes, count);
     }
 
     template <BytesEntryMixins... Mixins>
-    BytesEntry<Mixins...>::Protections BytesEntry<Mixins...>::makeMemoryReadable(
+    std::expected<typename BytesEntry<Mixins...>::Protections, Status>
+        BytesEntry<Mixins...>::makeMemoryReadable(
         const void* address, const std::size_t count)
     {
         Protections protections;
@@ -218,13 +245,11 @@ namespace Clg
         while (current < end) {
             MEMORY_BASIC_INFORMATION mbi{};
             if (!VirtualQuery(reinterpret_cast<const void*>(current), &mbi, sizeof(mbi))) {
-                throw Exception{ std::format("`VirtualQuery` failed at `current` address: {:p}. "
-                    "`address`: {:p}. `count`: {}", reinterpret_cast<void*>(current), address, count) };
+                return std::unexpected{ Status::Error };
             }
 
             if (mbi.State != MEM_COMMIT) {
-                throw Exception{ std::format("Memory not committed at `current` address: {:p}. "
-                    "`address`: {:p}. `count`: {}", reinterpret_cast<void*>(current), address, count) };
+                return std::unexpected{ Status::Error };
             }
 
             const auto regionBegin = reinterpret_cast<std::uintptr_t>(mbi.BaseAddress);
@@ -235,9 +260,7 @@ namespace Clg
             const auto overlapBegin = reinterpret_cast<void*>((std::max)(regionBegin, begin));
 
             if (!VirtualProtect(overlapBegin, overlapSize, PAGE_EXECUTE_READWRITE, &protect)) {
-                throw Exception{ std::format("`VirtualProtect` modify failed at `overlapBegin`: {:p}. "
-                    "`overlapSize`: {}. `address`: {:p}. `count`: {}", overlapBegin, overlapSize,
-                    address, count) };
+                return std::unexpected{ Status::Error };
             }
 
             protections.emplace_back(overlapBegin, protect, overlapSize);
@@ -259,7 +282,7 @@ namespace Clg
     }
 
     template <BytesEntryMixins... Mixins>
-    void BytesEntry<Mixins...>::restoreMemoryProtections(
+    Status BytesEntry<Mixins...>::restoreMemoryProtections(
         const Protections& protections,
         const void* address,
         const std::size_t count)
@@ -268,13 +291,11 @@ namespace Clg
             if (!VirtualProtect(restoreAddress, restoreSize, restoreProtect,
                 &restoreProtect))
             {
-                throw Exception{
-                    std::format("`VirtualProtect` restore failed at `restoreAddress`: {:p}. "
-                    "`restoreSize`: {}. `address`: {:p}. `count`: {}", restoreAddress,
-                        restoreSize, address, count)
-                };
+                return Status::Error;
             }
         }
+
+        return Status::Success;
     }
 
     template <BytesEntryMixins... Mixins>
@@ -327,7 +348,7 @@ namespace Clg
             }
         };
 
-        ((unpacker.operator() < Mixins > ()), ...);
+        ((unpacker.operator()<Mixins>()), ...);
 
         return formatted;
     }

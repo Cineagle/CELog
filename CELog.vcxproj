@@ -180,8 +180,6 @@
     <ClCompile Include="source\modules\prepares\Clg.LoggerNamePrepare.ixx" />
     <ClCompile Include="source\modules\prepares\Clg.MessagePrepare.ixx" />
     <ClCompile Include="source\modules\prepares\Clg.TypePrepare.ixx" />
-    <ClCompile Include="source\modules\tests\MiniLogger\Clg.Test.MiniLogger.ixx" />
-    <ClCompile Include="source\modules\tests\MiniLogger\Main.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="source\readme\About.md" />

@@ -20,17 +20,17 @@ export namespace Clg::Test
 {
     class ExceptionLogger :
         public
-        Logger<
-        InfoEntry<
-        TimePointField, MessageField
-        >,
-        ErrorEntry<
-        TimePointField, MessageField, ErrorCodeField
-        >,
-        CriticalEntry<
-        TimePointField, MessageField
-        >
-        >
+            Logger<
+                InfoEntry<
+                    TimePointField, MessageField
+                >,
+                ErrorEntry<
+                    TimePointField, MessageField, ErrorCodeField
+                >,
+                CriticalEntry<
+                    TimePointField, MessageField
+                >
+            >
     {
     public:
         ExceptionLogger(
@@ -66,15 +66,15 @@ namespace Clg::Test
         const std::size_t queueCapacity) :
 
         Logger<
-        InfoEntry<
-        TimePointField, MessageField
-        >,
-        ErrorEntry<
-        TimePointField, MessageField, ErrorCodeField
-        >,
-        CriticalEntry<
-        TimePointField, MessageField
-        >
+            InfoEntry<
+                TimePointField, MessageField
+            >,
+            ErrorEntry<
+                TimePointField, MessageField, ErrorCodeField
+            >,
+            CriticalEntry<
+                TimePointField, MessageField
+            >
         >{ std::forward<decltype(loggerName)>(loggerName),
            std::forward<decltype(exceptionQueue)>(exceptionQueue), queueScheme, queueCapacity }
     {

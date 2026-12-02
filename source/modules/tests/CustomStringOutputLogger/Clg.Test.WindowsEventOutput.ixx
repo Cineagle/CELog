@@ -35,7 +35,11 @@ namespace Clg::Test
     WindowsEventOutput::WindowsEventOutput() {
         event_ = RegisterEventSourceA(NULL, "CE::Test::Logger");
         if (!event_) {
-            throw Exception{ "`RegisterEventSourceA` failed." };
+            Exception{
+                "`RegisterEventSourceA` failed.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
     }
 

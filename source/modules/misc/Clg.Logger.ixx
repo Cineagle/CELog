@@ -2,7 +2,6 @@
 export import Clg.Entry;
 export import Clg.Queue;
 export import Clg.Concepts;
-export import Clg.Exception;
 export import Clg.ExceptionQueue;
 export import std;
 
@@ -44,7 +43,7 @@ export namespace Clg
         std::size_t occupancy() const& noexcept;
         std::thread::id threadID() const& noexcept;
 
-        bool enqueue(std::unique_ptr<Entry>&& entry)&;
+        Status enqueue(std::unique_ptr<Entry>&& entry)&;
     public:
         const std::string loggerName;
     private:
@@ -86,9 +85,9 @@ namespace Clg
     }
 
     template <LoggerMixins... Mixins>
-    bool Logger<Mixins...>::enqueue(std::unique_ptr<Entry>&& entry)& {
+    Status Logger<Mixins...>::enqueue(std::unique_ptr<Entry>&& entry)& {
         if (!entry) {
-            throw Exception{ "`entry` is empty." };
+            return Status::InvalidArg;
         }
         return queue_.enqueue(std::move(entry));
     }

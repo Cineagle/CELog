@@ -37,22 +37,22 @@ export namespace Clg
         TraceEntry(TraceEntry&&) noexcept = delete;
         TraceEntry& operator=(TraceEntry&&) noexcept = delete;
     public:
-        bool trace(
+        Status trace(
             this auto& self,
             StringLike auto&& message,
             const std::source_location location = std::source_location::current());
 
-        bool trace(
+        Status trace(
             this auto& self,
             Format format,
             const std::source_location location = std::source_location::current());
 
-        bool trace(
+        Status trace(
             this auto& self,
             const std::source_location location = std::source_location::current());
     private:
         auto prepare(this auto& self, StringLike auto&& message, const std::source_location& location);
-        bool deliver(this auto& self, std::unique_ptr<TraceEntry<Mixins...>>&& entry);
+        Status deliver(this auto& self, std::unique_ptr<TraceEntry<Mixins...>>&& entry);
         static std::string formTrace();
         virtual void expose() & override;
         auto format()&;
@@ -82,19 +82,26 @@ namespace Clg
     }
 
     template <TraceEntryMixins... Mixins>
-    bool TraceEntry<Mixins...>::trace(
+    Status TraceEntry<Mixins...>::trace(
         this auto& self,
         StringLike auto&& message,
         const std::source_location location)
     {
-        return self.TraceEntry<Mixins...>::deliver(
-            self.TraceEntry<Mixins...>::prepare(
-                std::forward<decltype(message)>(message), location)
-        );
+        if constexpr (std::is_pointer_v<std::remove_cvref_t<decltype(message)>>) {
+            if (!message) {
+                return Status::InvalidArg;
+            }
+        }
+
+        auto entry = self.TraceEntry<Mixins...>::prepare(
+            std::forward<decltype(message)>(message),
+            location);
+
+        return self.TraceEntry<Mixins...>::deliver(std::move(entry));
     }
 
     template <TraceEntryMixins... Mixins>
-    bool TraceEntry<Mixins...>::trace(
+    Status TraceEntry<Mixins...>::trace(
         this auto& self,
         Format format,
         const std::source_location location)
@@ -103,7 +110,7 @@ namespace Clg
     }
 
     template <TraceEntryMixins... Mixins>
-    bool TraceEntry<Mixins...>::trace(this auto& self, const std::source_location location) {
+    Status TraceEntry<Mixins...>::trace(this auto& self, const std::source_location location) {
         return self.TraceEntry<Mixins...>::trace("", location);
     }
 
@@ -113,12 +120,6 @@ namespace Clg
         StringLike auto&& message,
         const std::source_location& location)
     {
-        if constexpr (std::is_pointer_v<std::remove_cvref_t<decltype(message)>>) {
-            if (!message) {
-                throw Exception{ "`message` is nullptr." };
-            }
-        }
-
         std::string formed{ std::forward<decltype(message)>(message) };
         formed.append(self.TraceEntry<Mixins...>::formTrace());
 
@@ -135,20 +136,21 @@ namespace Clg
             }
         };
 
-        ((unpacker.operator() < Mixins > ()), ...);
+        ((unpacker.operator()<Mixins>()), ...);
 
         return entry;
     }
 
     template <TraceEntryMixins... Mixins>
-    bool TraceEntry<Mixins...>::deliver(this auto& self,
+    Status TraceEntry<Mixins...>::deliver(this auto& self,
         std::unique_ptr<TraceEntry<Mixins...>>&& entry)
     {
         if (entry->Entry::outputScheme_.load(std::memory_order_relaxed) == Scheme::Queue) {
             return self.enqueue(std::move(entry));
         }
+
         entry->expose();
-        return true;
+        return Status::Success;
     }
 
     template <TraceEntryMixins... Mixins>
@@ -204,7 +206,7 @@ namespace Clg
             }
         };
 
-        ((unpacker.operator() < Mixins > ()), ...);
+        ((unpacker.operator()<Mixins>()), ...);
 
         return formatted;
     }

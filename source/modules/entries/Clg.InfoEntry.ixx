@@ -37,18 +37,18 @@ export namespace Clg
         InfoEntry(InfoEntry&&) noexcept = delete;
         InfoEntry& operator=(InfoEntry&&) noexcept = delete;
     public:
-        bool info(
+        Status info(
             this auto& self,
             StringLike auto&& message,
             const std::source_location location = std::source_location::current());
 
-        bool info(
+        Status info(
             this auto& self,
             Format format,
             const std::source_location location = std::source_location::current());
     private:
         auto prepare(this auto& self, StringLike auto&& message, const std::source_location& location);
-        bool deliver(this auto& self, std::unique_ptr<InfoEntry<Mixins...>>&& entry);
+        Status deliver(this auto& self, std::unique_ptr<InfoEntry<Mixins...>>&& entry);
         virtual void expose() & override;
         auto format()&;
     private:
@@ -77,19 +77,26 @@ namespace Clg
     }
 
     template <InfoEntryMixins... Mixins>
-    bool InfoEntry<Mixins...>::info(
+    Status InfoEntry<Mixins...>::info(
         this auto& self,
         StringLike auto&& message,
         const std::source_location location)
     {
-        return self.InfoEntry<Mixins...>::deliver(
-            self.InfoEntry<Mixins...>::prepare(
-                std::forward<decltype(message)>(message), location)
-        );
+        if constexpr (std::is_pointer_v<std::remove_cvref_t<decltype(message)>>) {
+            if (!message) {
+                return Status::InvalidArg;
+            }
+        }
+
+        auto entry = self.InfoEntry<Mixins...>::prepare(
+            std::forward<decltype(message)>(message),
+            location);
+
+        return self.InfoEntry<Mixins...>::deliver(std::move(entry));
     }
 
     template <InfoEntryMixins... Mixins>
-    bool InfoEntry<Mixins...>::info(
+    Status InfoEntry<Mixins...>::info(
         this auto& self,
         Format format,
         const std::source_location location)
@@ -103,12 +110,6 @@ namespace Clg
         StringLike auto&& message,
         const std::source_location& location)
     {
-        if constexpr (std::is_pointer_v<std::remove_cvref_t<decltype(message)>>) {
-            if (!message) {
-                throw Exception{ "`message` is nullptr." };
-            }
-        }
-
         auto entry = std::make_unique<InfoEntry<Mixins...>>(self);
 
         const auto unpacker = [&]<typename T>() {
@@ -122,18 +123,22 @@ namespace Clg
             }
         };
 
-        ((unpacker.operator() < Mixins > ()), ...);
+        ((unpacker.operator()<Mixins>()), ...);
 
         return entry;
     }
 
     template <InfoEntryMixins... Mixins>
-    bool InfoEntry<Mixins...>::deliver(this auto& self, std::unique_ptr<InfoEntry<Mixins...>>&& entry) {
+    Status InfoEntry<Mixins...>::deliver(
+        this auto& self,
+        std::unique_ptr<InfoEntry<Mixins...>>&& entry) 
+    {
         if (entry->Entry::outputScheme_.load(std::memory_order_relaxed) == Scheme::Queue) {
             return self.enqueue(std::move(entry));
         }
+
         entry->expose();
-        return true;
+        return Status::Success;
     }
 
     template <InfoEntryMixins... Mixins>
@@ -163,7 +168,7 @@ namespace Clg
             }
         };
 
-        ((unpacker.operator() < Mixins > ()), ...);
+        ((unpacker.operator()<Mixins>()), ...);
 
         return formatted;
     }

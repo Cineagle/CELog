@@ -7,41 +7,99 @@ export import std;
 
 export namespace Clg
 {
-    class Exception :
-        public std::exception
-    {
+    class Exception final {
     public:
-        explicit Exception(
-            const std::string_view customMessage,
+        enum class Throwing { Allow, Disallow };
+        enum class FullDescription { Allow, Disallow };
+    public:
+        explicit Exception(const std::string_view message,
+            const Throwing throwing = Throwing::Allow,
+            const FullDescription fullDescription = FullDescription::Allow,
             const std::source_location location = std::source_location::current());
-    public:
-        const char* what() const noexcept override;
     private:
+        Exception() = delete;
+        Exception(const Exception&) = delete;
+        Exception& operator=(const Exception&) = delete;
+        Exception(Exception&&) noexcept = delete;
+        Exception& operator=(Exception&&) noexcept = delete;
+    public:
+        std::string_view message() const&;
+        std::string_view fullDescription() const& noexcept;
+        static bool isExceptionStored() noexcept;
+        static void resetExceptionStoredFlag() noexcept;
+    private:
+        void storeException()&;
         std::string formError() const&;
         std::string formLocation(const std::source_location location) const&;
         std::string formTrace() const&;
     private:
-        std::string description_;
+        std::string message_;
+        std::string fullDescription_;
+
+        inline static std::mutex mutex_;
+        inline static std::atomic<bool> exceptionStored_{};
     };
 }
 
-namespace Clg
+export namespace Clg
 {
-    Exception::Exception(const std::string_view customMessage, const std::source_location location) {
-        std::string text{ "# Exception" };
+    Exception::Exception(
+        const std::string_view message,
+        const Throwing throwing,
+        const FullDescription fullDescription,
+        const std::source_location location) :
 
-        text.append("\n\n*Message:*\n`");
-        text.append(customMessage);
+        message_{ message }
+    {
+        if (fullDescription == FullDescription::Allow) {
+            std::string text{ "# Exception" };
 
-        text.append(formError());
-        text.append(formLocation(location));
-        text.append(formTrace());
+            text.append("\n\n*Message:*\n");
+            text.append(message);
 
-        description_ = std::move(text);
+            text.append(formError());
+            text.append(formLocation(location));
+            text.append(formTrace());
+
+            fullDescription_ = std::move(text);
+        }
+        else {
+            fullDescription_ = message;
+        }
+
+        storeException();
+
+        if (throwing == Throwing::Allow) {
+            throw std::exception{ "Read file `Clg exception.md` for the info." };
+        }
     }
 
-    const char* Exception::what() const noexcept {
-        return description_.c_str();
+    void Exception::storeException()& {
+        const std::lock_guard lock{ mutex_ };
+
+        if (exceptionStored_.load(std::memory_order_relaxed)) {
+            return;
+        }
+
+        std::ofstream file{ "Clg exception.md" };
+        file << fullDescription_;
+        exceptionStored_.store(true, std::memory_order_release);
+    }
+
+    bool Exception::isExceptionStored() noexcept {
+        return exceptionStored_.load(std::memory_order_relaxed);
+    }
+
+    void Exception::resetExceptionStoredFlag() noexcept {
+        exceptionStored_.store(false, std::memory_order_release);
+    }
+
+    std::string_view Exception::message() const& {
+        return message_;
+    }
+
+    std::string_view Exception::fullDescription() const& noexcept {
+        return fullDescription_;
     }
 
     std::string Exception::formError() const& {
@@ -93,7 +151,7 @@ namespace Clg
         text.append("\n\n*StackTrace:*");
 
 #ifndef NDEBUG
-        for (const auto& entry : std::stacktrace::current() | std::views::drop(0)) {
+        for (const auto& entry : std::stacktrace::current()) {
             text.append("\n-----------------------------------------------");
 
             text.append("\n- File: `");

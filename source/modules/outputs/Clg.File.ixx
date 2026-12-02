@@ -66,7 +66,11 @@ namespace Clg
         openMode_{ openMode }
     {
         if (path_.empty()) {
-            throw Exception{ "`path` is empty." };
+            Exception{
+                "`path` is empty.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
         openFile();
     }
@@ -96,7 +100,11 @@ namespace Clg
         }
 
         if (!systemPath.has_filename()) {
-            throw Exception{ "Invalid `path` (missing filename)." };
+            Exception{
+                "Invalid `path` (missing filename).",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
         if (systemPath.has_parent_path()) {
@@ -104,27 +112,43 @@ namespace Clg
                 std::filesystem::create_directories(systemPath.parent_path());
             }
             catch (const std::filesystem::filesystem_error& e) {
-                throw Exception{ "Cannot create directory: " + systemPath.parent_path().string() +
-                                 " reason: " + e.what() };
+                Exception{
+                    "Cannot create directory: " + systemPath.parent_path().string() +
+                        " reason: " + e.what(),
+                    Exception::Throwing::Allow,
+                    Exception::FullDescription::Allow
+                };
             }
         }
 
         const std::lock_guard lock{ pathMutex_ };
         finalPath_ = systemPath.string();
         if (paths_.contains(finalPath_)) {
-            throw Exception{ "`path` is already in use." };
+            Exception{
+                "`path` is already in use.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
         paths_.emplace(finalPath_);
 
         file_.open(systemPath, openMode_);
         if (!file_.is_open()) {
-            throw Exception{ std::format("Failed to open `file` for writing. `path`: {}.", path_) };
+            Exception{
+                std::format("Failed to open `file` for writing. `path`: {}.", path_),
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
     }
 
     void File::parseCmdConfig(const std::string_view id)& {
         if (id.empty()) {
-            throw Exception{ "`id` is empty." };
+            Exception{
+                "`id` is empty.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
         parseCmdTokens();
@@ -142,7 +166,11 @@ namespace Clg
         const auto args = CommandLineToArgvW(GetCommandLineW(), &count);
 
         if (!args) {
-            throw Exception{ "`CommandLineToArgvW` failed." };
+            Exception{
+                "`CommandLineToArgvW` failed.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
         for (int i{}; i < count; ++i) {
@@ -150,27 +178,57 @@ namespace Clg
         }
 
         if (LocalFree(args)) {
-            throw Exception{ "`LocalFree` failed." };
+            Exception{
+                "`LocalFree` failed.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
     }
 
     std::string File::toMultiByte(const std::wstring_view text) {
         if (text.empty()) {
-            throw Exception{ "`text` is empty." };
+            Exception{
+                "`text` is empty.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
-        const auto size = WideCharToMultiByte(CP_UTF8, 0, text.data(),
-            static_cast<int>(text.size()), nullptr, 0, nullptr, nullptr);
+        const auto size = WideCharToMultiByte(
+            CP_UTF8, 
+            0, 
+            text.data(),
+            static_cast<int>(text.size()), 
+            nullptr, 
+            0, 
+            nullptr, 
+            nullptr);
 
         if (!size) {
-            throw Exception{ "`WideCharToMultiByte` could not calculate buffer size." };
+            Exception{
+                "`WideCharToMultiByte` could not calculate buffer size.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
         std::string converted(size, '\0');
-        if (!WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()),
-            converted.data(), size, nullptr, nullptr))
+        if (!WideCharToMultiByte(
+            CP_UTF8,
+            0,
+            text.data(),
+            static_cast<int>(text.size()),
+            converted.data(),
+            size,
+            nullptr,
+            nullptr))
         {
-            throw Exception{ "`WideCharToMultiByte` conversion failed." };
+            Exception{
+                "`WideCharToMultiByte` conversion failed.",
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
         return converted;
@@ -184,7 +242,11 @@ namespace Clg
 
         const auto value = token.substr(key.size(), token.size() - key.size());
         if (value.empty()) {
-            throw Exception{ std::format("`path` is empty for `id`: {}. `token`: {}.", id, token) };
+            Exception{
+                std::format("`path` is empty for `id`: {}. `token`: {}.", id, token),
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
         path_ = value;
@@ -198,8 +260,11 @@ namespace Clg
 
         const auto value = token.substr(key.size(), token.size() - key.size());
         if (value.empty()) {
-            throw Exception{ std::format("`pathType` is empty for `id`: {}. `token`: {}.", id,
-                token) };
+            Exception{
+                std::format("`pathType` is empty for `id`: {}. `token`: {}.", id, token),
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
         if (value.contains("Relative")) {
@@ -209,8 +274,12 @@ namespace Clg
             pathType_ = PathType::Temp;
         }
         else {
-            throw Exception{ std::format("Invalid `pathType` value: {}. For `id`: {}. `token`: {}.",
-                value, id, token) };
+            Exception{
+                std::format("Invalid `pathType` value: {}. For `id`: {}. `token`: {}.",
+                    value, id, token),
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
     }
 
@@ -222,15 +291,22 @@ namespace Clg
 
         const auto value = token.substr(key.size(), token.size() - key.size());
         if (value.empty()) {
-            throw Exception{ std::format("`flushSize` is empty for `id`: {}. `token`: {}.", id,
-                token) };
+            Exception{
+                std::format("`flushSize` is empty for `id`: {}. `token`: {}.", id,
+                    token),
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
         const auto [ptr, ec] = std::from_chars(value.data(), value.data() + value.size(), flushSize_);
-
         if (ec != std::errc{}) {
-            throw Exception{ std::format("Invalid `flushSize` value: {}. For `id`: {}. `token`: {}.",
-                value, id, token) };
+            Exception{
+                std::format("Invalid `flushSize` value: {}. For `id`: {}. `token`: {}.",
+                    value, id, token),
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
     }
 
@@ -242,7 +318,11 @@ namespace Clg
 
         const auto value = token.substr(key.size(), token.size() - key.size());
         if (value.empty()) {
-            throw Exception{ std::format("`openMode` is empty for `id`: {}. `token`: {}.", id, token) };
+            Exception{
+                std::format("`openMode` is empty for `id`: {}. `token`: {}.", id, token),
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
 
         static constexpr std::array<std::pair<std::string_view, std::ios_base::openmode>, 7> pairs{ {
@@ -262,8 +342,12 @@ namespace Clg
         }
 
         if (!openMode_) {
-            throw Exception{ std::format("Invalid `openMode` value: {}. For `id`: {}. `token`: {}.",
-                value, id, token) };
+            Exception{
+                std::format("Invalid `openMode` value: {}. For `id`: {}. `token`: {}.",
+                    value, id, token),
+                Exception::Throwing::Allow,
+                Exception::FullDescription::Allow
+            };
         }
     }
 }

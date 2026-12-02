@@ -4,6 +4,9 @@ export import std;
 
 export namespace Clg
 {
+    enum class Status { Success, InvalidArg, InvalidCalculation, Error };
+
+
     template <typename T, typename CharT>
     concept StringLikeT =
         std::convertible_to<T, std::basic_string_view<CharT>> ||
