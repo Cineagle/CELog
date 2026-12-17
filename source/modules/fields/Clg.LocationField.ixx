@@ -84,7 +84,7 @@ namespace Clg
         text.append("\n- File: `");
 
 #ifdef NDEBUG 
-        const std::string file{ std::filesystem::path(location.value().file_name()).
+        const std::string file{ std::filesystem::path(location_.value().file_name()).
             filename().string() };
 #else
         const std::string file{ location_.value().file_name() };

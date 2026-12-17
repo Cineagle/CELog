@@ -96,6 +96,12 @@ namespace Clg
             case PathType::Temp:
                 systemPath = std::filesystem::temp_directory_path() / path_;
                 break;
+            default:
+                Exception{
+                    "unknown PathType value.",
+                    Exception::Throwing::Allow,
+                    Exception::FullDescription::Allow
+                };
             }
         }
 
