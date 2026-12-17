@@ -82,27 +82,26 @@ namespace Clg
         std::format_to(std::back_inserter(text), "{:%d.%m.%Y %H:%M:%S}", zonedTime);
 
         switch (timePrecision_.load(std::memory_order_acquire)) {
-        case Precision::Milli:
-        {
+        case Precision::Milli:{
             auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
                 timePoint_.value().time_since_epoch()) % 1000;
             std::format_to(std::back_inserter(text), ".{:03}", ms.count());
+            break;
         }
-        break;
-        case Precision::Micro:
-        {
+        case Precision::Micro:{
             auto us = std::chrono::duration_cast<std::chrono::microseconds>(
                 timePoint_.value().time_since_epoch()) % 1'000'000;
             std::format_to(std::back_inserter(text), ".{:06}", us.count());
+            break;
         }
-        break;
-        case Precision::Nano:
-        {
+        case Precision::Nano:{
             auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
                 timePoint_.value().time_since_epoch()) % 1'000'000'000;
             std::format_to(std::back_inserter(text), ".{:09}", ns.count());
+            break;
         }
-        break;
+        default:
+            break;
         }
 
         if (paddingSnapshot) {
